@@ -1,5 +1,3 @@
-> ✨ Featured sponsor: [CodeRabbit — Industry-leading AI code reviews](https://coderabbit.link/usememos).
-
 <h1 id="memos">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/brand/lockup-on-dark.svg" />
@@ -7,77 +5,126 @@
   </picture>
 </h1>
 
-### Simple note-taking for your everyday thoughts.
+### 轻量级自托管个人笔记与想法记录应用（个性化定制版）
 
-Memos is an open-source, self-hosted note-taking app that brings your everyday thoughts together in a personal timeline. Your data stays yours, and you choose what to keep private or share.
+本项目基于开源项目 [usememos/memos](https://github.com/usememos/memos) 进行深度个性化定制，在保留原有极简风格、多端数据自持与高性能的基础上，新增了文件夹分类、文件名管理、全屏 Markdown 工具栏、自适应宽屏、自定义背景与网页图标等功能。
 
-[Demo](https://demo.usememos.com) · [Install](#quick-start) · [Docs](https://usememos.com/docs) · [Discord](https://discord.gg/tfPJa4UmAv)
+---
 
-[![Docker pulls](https://img.shields.io/docker/pulls/neosmemo/memos?style=flat-square&logo=docker)](https://hub.docker.com/r/neosmemo/memos)
-[![Latest release](https://img.shields.io/github/v/release/usememos/memos?style=flat-square&label=Release)](https://github.com/usememos/memos/releases)
+## 定制增强特性
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/previews/timeline-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/previews/timeline-light.png" />
-  <img src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/previews/timeline-light.png" alt="The Memos timeline with a memo composer and recent memos" />
-</picture>
+- **展示宽度自适应**：桌面端默认根据浏览器宽度自适应展开（支持「自适应 / 标准窄屏 / 全宽」切换），告别两侧大片留白。
+- **侧边栏收起/展开**：桌面端侧边栏顶部支持一键收起与悬浮展开，阅读与写作更专注。
+- **一级文件夹 + 文件名分类（兼容历史数据）**：
+  - 侧边栏支持在 **「文件夹」** 与 **「标签」** 视图之间一键切换。
+  - 支持文件夹的创建、重命名与删除（删除文件夹时内部笔记自动移入「未归类」，绝不误删数据）。
+  - 点击文件夹即可在侧边栏直接展开该文件夹下的文件名列表，点击直达笔记；同时支持从笔记卡片三点菜单快速重命名文件或移动到指定文件夹。
+  - 原有历史笔记和 `#标签` 100% 兼容保留，无需手动迁移。
+- **全屏编写与 Markdown 工具栏**：
+  - 首页「有什么想法?」右上角支持一键进入全屏编写。
+  - 全屏模式顶部提供常用 Markdown 工具栏（撤销/重做、H1–H3 标题、粗体/斜体/删除线/行内代码、引用、无序/有序/任务列表、代码块、分割线、表格、链接），同时兼容富文本与源码模式。
+- **自定义背景**：内置 6 款适配浅色与深色主题的简约背景，支持上传本地图片或填写图片链接，并支持 **模糊度（0–24px）** 与 **透明度（10%–100%）** 实时调节。
+- **自定义网页图标 (Favicon)**：支持通过链接、上传本地图片（PNG/SVG/ICO/WebP）或内置预设一键更换浏览器标签页图标。
 
-## About Memos
+---
 
-Memos is an open-source, self-hosted note-taking app for your everyday thoughts.
+## 快速安装（Docker）
 
-- **Everyday writing.** A single sentence can be a whole memo, or you can take your time with a longer entry, using Markdown to give your words more structure.
-- **A personal timeline.** Each memo stays with the day you wrote it, bringing your thoughts together in a timeline you can look back through. Tags connect related thoughts across those days, making it easy to pick up a topic again or find something you remember writing.
-- **Your own data.** Your record lives on your own server, and your data stays yours.
-- **Sharing you control.** You choose what stays private, what to share with family and friends, and what to publish on the web. In shared spaces, you can write alongside others while each person keeps their own memos.
+仓库已配置 [GitHub Actions 云端自动构建](.github/workflows/build-custom-image.yml)，支持 **`linux/amd64`** 与 **`linux/arm64`**（兼容 OpenWrt / 树莓派 / NAS 等设备）。
 
-## Quick start
-
-With Docker installed, run:
+### 1. 标准运行
 
 ```bash
 docker run -d \
   --name memos \
+  --restart unless-stopped \
   -p 5230:5230 \
   -v ~/.memos:/var/opt/memos \
-  neosmemo/memos:stable
+  ghcr.io/covenoob/memos:latest
 ```
 
-Open http://localhost:5230 and create the first account. Everything Memos keeps is in `~/.memos`, so back up that one folder.
+启动后在浏览器访问 `http://localhost:5230`（或 `http://你的服务器IP:5230`）。
 
-Other ways to run Memos, including Docker Compose, Kubernetes, and a plain binary, are in the [deployment guide](https://usememos.com/docs/deploy).
+### 2. 低内存设备 / OpenWrt 推荐运行方式
 
-## Upgrading
+针对路由器或低内存设备（如 OpenWrt），建议配合 `GOGC` 与 `GOMEMLIMIT` 环境变量使用，可将日常内存占用稳定控制在 **25–40 MiB** 左右：
 
-Releases are tagged `YY.MM.N`, with release candidates as `YY.MM.N-rc.K` and no `v` prefix. The Docker tag `stable` follows stable releases, a month tag such as `26.10` follows the newest stable release of that month, and `canary` follows development builds. Coming from a release before v0.31.0, run [v0.31.0](https://github.com/usememos/memos/releases/tag/v0.31.0) once first; see the [upgrade requirements](store/migration/README.md).
+```bash
+docker run -d \
+  --name memos \
+  --restart unless-stopped \
+  --network host \
+  -e GOGC=50 \
+  -e GOMEMLIMIT=64MiB \
+  -v /mnt/sda1/memos:/var/opt/memos \
+  ghcr.io/covenoob/memos:latest
+```
 
-## Around Memos
+> 如需更换端口（例如 `5235`），增加 `-e MEMOS_PORT=5235` 即可。
 
-- [Web Clipper](https://usememos.com/web-clipper) for [Chrome](https://chromewebstore.google.com/detail/memos-web-clipper/nebaoebnljalfegiidibihhkebeiklbl) and [Firefox](https://addons.mozilla.org/en-US/firefox/addon/memos-web-clipper/) saves pages, selections, and images to your memos as Markdown with a link to the source.
-- [Memogram](https://github.com/usememos/telegram-integration) is a Telegram bot that saves your messages and images to Memos.
-- The [API](https://usememos.com/docs/api/latest) and [MCP server](https://usememos.com/docs/integrations/mcp) connect Memos to your own scripts and AI tools.
+### 3. Docker Compose
 
-## Sponsors
+```yaml
+services:
+  memos:
+    image: ghcr.io/covenoob/memos:latest
+    container_name: memos
+    restart: unless-stopped
+    ports:
+      - "5230:5230"
+    environment:
+      - GOGC=50
+      - GOMEMLIMIT=64MiB
+    volumes:
+      - ~/.memos:/var/opt/memos
+```
 
-<p>
-  <a href="https://coderabbit.link/usememos" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/coderabbit/white-typemark.svg" /><img src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/coderabbit/orange-typemark.svg" alt="CodeRabbit" height="40" align="middle" /></picture></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://www.testmuai.com/?utm_medium=sponsor&utm_source=memos" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/testmuai/white.png" /><img src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/testmuai/black.png" alt="TestMu AI" height="30" align="middle" /></picture></a>
-</p>
+---
 
-Sponsor Memos through [GitHub Sponsors](https://github.com/sponsors/usememos).
+## 从官方原版无损升级
 
-## Help and contributing
+如果你之前已经部署了官方 `usememos/memos` 容器：
 
-Questions go to the [docs](https://usememos.com/docs), [Discord](https://discord.gg/tfPJa4UmAv), or [GitHub Discussions](https://github.com/usememos/memos/discussions). Bugs and ideas go to [issues](https://github.com/usememos/memos/issues/new/choose). Code changes start with the [contributing guide](https://usememos.com/docs/development/contributing).
+1. **备份原数据目录**（以 `/mnt/sda1/memos` 为例）：
+   ```bash
+   cp /mnt/sda1/memos/memos_prod.db /mnt/sda1/memos/memos_prod.db.bak
+   ```
+2. **拉取本定制版镜像并挂载原数据目录启动**：
+   ```bash
+   docker pull ghcr.io/covenoob/memos:latest
+   docker stop memos && docker rm memos
+   docker run -d --name memos --restart unless-stopped \
+     --network host \
+     -e GOGC=50 -e GOMEMLIMIT=64MiB \
+     -v /mnt/sda1/memos:/var/opt/memos \
+     ghcr.io/covenoob/memos:latest
+   ```
+3. 启动时会自动执行增量数据库迁移，原有账号、历史笔记、附件与标签全部保留，老笔记自动归入「未归类」。
 
-## Star History
+---
 
-<p>
-  <a href="https://www.star-history.com/usememos/memos"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=usememos/memos&type=rank&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=usememos/memos&type=rank" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=usememos/memos&type=rank" /></picture></a>
-  <a href="https://www.star-history.com/usememos/memos"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=usememos/memos&type=trending&theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=usememos/memos&type=trending" /><img alt="GitHub Trending Repository of the Day" src="https://api.star-history.com/badge?repo=usememos/memos&type=trending" /></picture></a>
-</p>
+## 本地源码开发
 
-## License
+需要 **Go 1.27+**、**Node.js 24+** 与 **pnpm 11+**。
 
-Memos is open source under the [MIT License](LICENSE).
+```bash
+# 1. 安装前端依赖并启动开发服务器（:3001）
+cd web
+pnpm install
+pnpm dev
+
+# 2. 启动后端服务（:8081，在仓库根目录执行）
+go run -buildvcs=true ./cmd/memos --port 8081 --data ./tmp-data
+```
+
+打包嵌入式全量静态资源：
+
+```bash
+cd web && pnpm release
+```
+
+---
+
+## 开源协议
+
+基于 [MIT License](LICENSE) 开源，感谢原项目 [usememos/memos](https://github.com/usememos/memos)。
