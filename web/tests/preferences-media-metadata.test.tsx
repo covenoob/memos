@@ -69,6 +69,7 @@ describe("PreferencesSection", () => {
       doubleClickEdit: true,
       compactMode: true,
       fullWidth: true,
+      contentWidth: "full",
       includeComments: true,
       // Not toggled here: it stays on, its default.
       keepOnDevice: true,

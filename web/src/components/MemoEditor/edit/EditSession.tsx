@@ -1,12 +1,17 @@
-import { Button } from "@usememos/ui";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button, Select, Tooltip } from "@usememos/ui";
+import { FileTextIcon, FolderIcon, Maximize2Icon, Minimize2Icon } from "lucide-react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { UNFILED_FOLDER_FILTER } from "@/components/AppSidebar/FoldersSection";
 import { DrawingSheet } from "@/components/DrawingSheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInstance } from "@/contexts/InstanceContext";
+import { useOptionalMemoFilterContext } from "@/contexts/MemoFilterContext";
 import { useSpaceByName } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useDevicePreferences } from "@/hooks/useDevicePreferences";
+import { useFolders } from "@/hooks/useFolderQueries";
 import { useSourceMode } from "@/hooks/useSourceMode";
+import { getContentWidthClass } from "@/lib/device-preferences";
 import { extractSpaceUidFromName } from "@/lib/space-display";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -41,7 +46,7 @@ import { useTagSuggestions } from "./hooks/useTagSuggestions";
 import { canChooseSpaceFor } from "./initialState";
 import { cacheService, errorService, transcriptionService } from "./services";
 import { useEditorContext, useEditorSelector } from "./state";
-import { EditorToolbar } from "./Toolbar";
+import { EditorToolbar, MarkdownToolbar } from "./Toolbar";
 import type { EditSessionProps } from "./types";
 import type { LocalFile } from "./types/attachment";
 import type { EditorController, EditorPosition } from "./types/editorController";
@@ -77,15 +82,17 @@ export const EditSession: React.FC<EditSessionProps> = ({
 }) => {
   const t = useTranslate();
   const currentUser = useCurrentUser();
-  const { fullWidth } = useDevicePreferences();
+  const { fullWidth, contentWidth } = useDevicePreferences();
   const editorRef = useRef<EditorController>(null);
   const { actions, dispatch, getState } = useEditorContext();
   // Subscribe only to the low-frequency slices this component renders from, so
   // typing (which changes content) does not re-render the editor shell and its
   // toolbar/metadata children.
   const isFocusMode = useEditorSelector((s) => s.ui.isFocusMode);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   // Report focus-mode changes so a host can react; inline hosts pass nothing.
   useEffect(() => {
+    if (!isFocusMode) setIsFullscreen(false);
     onFocusModeChange?.(isFocusMode);
   }, [isFocusMode, onFocusModeChange]);
   const isSaving = useEditorSelector((s) => s.ui.isLoading.saving);
@@ -122,6 +129,24 @@ export const EditSession: React.FC<EditSessionProps> = ({
 
   const { isInitialized } = useMemoInit({ editorRef, draftKey, autoFocus, mode: editorMode });
   const isComment = Boolean(parentMemoName || memo?.parent);
+  const { data: folders = [] } = useFolders(Boolean(currentUser && !isComment));
+  const filterContext = useOptionalMemoFilterContext();
+  const folderValue = useEditorSelector((s) => s.metadata.folder ?? "");
+  const filenameValue = useEditorSelector((s) => s.metadata.filename ?? "");
+  const [isEditingFilename, setIsEditingFilename] = useState(false);
+  const activeFolderFilter = filterContext?.filters.find((f) => f.factor === "folder")?.value;
+  useEffect(() => {
+    if (memo || isComment) return;
+    if (getState().content.trim() !== "") return;
+    const nextFolder = activeFolderFilter && activeFolderFilter !== UNFILED_FOLDER_FILTER ? activeFolderFilter : undefined;
+    if (getState().metadata.folder !== nextFolder) {
+      dispatch(actions.setMetadata({ folder: nextFolder }));
+    }
+  }, [memo, isComment, activeFolderFilter, actions, dispatch, getState]);
+  const folderOptions = useMemo(
+    () => [{ value: "", label: t("folder.unfiled") }, ...folders.map((folder) => ({ value: folder.name, label: folder.title }))],
+    [folders, t],
+  );
   const contextualSuggestions = memo || parentMemoName ? [] : suggestions;
   const canSuggestTags = Boolean(currentUser && !isComment && isInitialized && profile.aiFeatures?.tagSuggestions);
   const requestTags = useTagSuggestions();
@@ -397,13 +422,17 @@ export const EditSession: React.FC<EditSessionProps> = ({
         footer={footer}
         hosted={Boolean(onFocusModeExit)}
         expanded={isFocusMode}
+        fullscreen={isFullscreen}
         onCollapse={handleToggleFocusMode}
         className={cn(
           "group w-full flex flex-col justify-between items-start gap-2",
           // The unfilled header controls need less space above than the solid Save button needs below.
           (!frameless || isFocusMode) && "relative bg-mu-surface rounded-mu-lg border border-mu-line/70 px-4 pt-3 pb-4",
           isFocusMode &&
-            cn("memo-focus-frame fixed z-(--mu-layer-overlay) gap-3 rounded-mu-2xl border-mu-edge", !fullWidth && "md:max-w-2xl"),
+            cn(
+              "memo-focus-frame fixed z-(--mu-layer-overlay) gap-3 rounded-mu-2xl border-mu-edge",
+              !isFullscreen && getContentWidthClass(contentWidth, fullWidth),
+            ),
           !isFocusMode && className,
         )}
       >
@@ -411,16 +440,137 @@ export const EditSession: React.FC<EditSessionProps> = ({
             text, and the slash menu and Markdown shortcuts change block types.
             Focus mode always shows the memo's time ("Now" before it has one) and adds
             the button that leaves the current frame — minimize inline, close when hosted. */}
+        {!isFocusMode && !showTimestamp && (
+          <div className="mu-compact absolute end-3 top-2.5 z-10">
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={t("editor.fullscreen-compose")}
+                    icon={<Maximize2Icon />}
+                    onClick={() => {
+                      setIsFullscreen(true);
+                      handleToggleFocusMode();
+                    }}
+                  />
+                }
+              />
+              <Tooltip.Popup>{t("editor.fullscreen-compose")}</Tooltip.Popup>
+            </Tooltip.Root>
+          </div>
+        )}
+
         {(showTimestamp || isFocusMode) && (
-          <div className={cn("flex w-full items-center gap-1.5", isFocusMode ? "mu-compact shrink-0 h-7" : "h-6")}>
+          <div className={cn("flex w-full items-center gap-1.5", isFocusMode ? "mu-compact shrink-0 h-7" : "mu-compact h-6")}>
             {timestampLead}
             {isFocusMode && !canChooseSpace && editorSpace && <FixedSpace name={editorSpace} />}
             {memo ? <TimestampPopover /> : <DraftTime defaultCreateTime={defaultCreateTime} onCommit={() => editorRef.current?.focus()} />}
-            {isFocusMode && (
-              <div className="ms-auto -me-1">
-                <FocusModeExitButton action={onFocusModeExit ? "close" : "minimize"} onExit={handleToggleFocusMode} />
-              </div>
+            <div className="ms-auto -me-1 flex items-center gap-0.5">
+              {!isFocusMode ? (
+                <Tooltip.Root>
+                  <Tooltip.Trigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        aria-label={t("editor.fullscreen-compose")}
+                        icon={<Maximize2Icon />}
+                        onClick={() => {
+                          setIsFullscreen(true);
+                          handleToggleFocusMode();
+                        }}
+                      />
+                    }
+                  />
+                  <Tooltip.Popup>{t("editor.fullscreen-compose")}</Tooltip.Popup>
+                </Tooltip.Root>
+              ) : (
+                <>
+                  {(onFocusModeExit || !isFullscreen) && (
+                    <Tooltip.Root>
+                      <Tooltip.Trigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            aria-label={t(isFullscreen ? "editor.exit-fullscreen-compose" : "editor.fullscreen-compose")}
+                            icon={isFullscreen ? <Minimize2Icon /> : <Maximize2Icon />}
+                            onClick={() => setIsFullscreen((prev) => !prev)}
+                          />
+                        }
+                      />
+                      <Tooltip.Popup>{t(isFullscreen ? "editor.exit-fullscreen-compose" : "editor.fullscreen-compose")}</Tooltip.Popup>
+                    </Tooltip.Root>
+                  )}
+                  <FocusModeExitButton action={onFocusModeExit ? "close" : "minimize"} onExit={handleToggleFocusMode} />
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {isFocusMode && isFullscreen && <MarkdownToolbar editorRef={editorRef} />}
+
+        {!isComment && currentUser && (
+          <div
+            className={cn(
+              "mu-compact flex w-full items-center gap-2 border-b border-mu-line/50 pb-1.5",
+              !isFocusMode && !showTimestamp && "pe-8",
             )}
+          >
+            <Select.Root
+              value={folderValue}
+              items={folderOptions}
+              onValueChange={(value) => dispatch(actions.setMetadata({ folder: value || undefined }))}
+            >
+              <Select.Trigger className="max-w-44 shrink-0">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <FolderIcon className="mu-icon-sm shrink-0 text-mu-text-secondary" />
+                  <span className="truncate">
+                    <Select.Value />
+                  </span>
+                </div>
+              </Select.Trigger>
+              <Select.Popup>
+                {folderOptions.map((option) => (
+                  <Select.Item key={option.value || "__unfiled__"} value={option.value} className="whitespace-nowrap">
+                    {option.label}
+                  </Select.Item>
+                ))}
+              </Select.Popup>
+            </Select.Root>
+
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              {isFullscreen || isEditingFilename || filenameValue ? (
+                <>
+                  <FileTextIcon className="mu-icon-sm shrink-0 text-mu-text-secondary/70" />
+                  <input
+                    type="text"
+                    value={filenameValue}
+                    onChange={(e) => dispatch(actions.setMetadata({ filename: e.target.value }))}
+                    onBlur={() => {
+                      if (!filenameValue.trim()) setIsEditingFilename(false);
+                    }}
+                    placeholder={t("memo.filename-placeholder")}
+                    aria-label={t("memo.filename")}
+                    autoFocus={isEditingFilename && !isFullscreen}
+                    className="min-w-0 flex-1 bg-transparent mu-body font-medium text-mu-text placeholder:text-mu-text-secondary/60 focus:outline-none"
+                  />
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  icon={<FileTextIcon />}
+                  onClick={() => setIsEditingFilename(true)}
+                  className="text-mu-text-secondary/75 hover:text-mu-text"
+                >
+                  {t("memo.filename-placeholder")}
+                </Button>
+              )}
+            </div>
           </div>
         )}
 

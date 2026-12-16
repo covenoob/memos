@@ -19,6 +19,7 @@ import { useReachability } from "@/hooks/useReachability";
 import i18n from "@/i18n";
 import { combineCELFilters } from "@/lib/cel-filter";
 import { DEFAULT_LIST_MEMOS_PAGE_SIZE, LOADING_INDICATOR_DELAY_MS } from "@/lib/constants";
+import { getContentWidthClass } from "@/lib/device-preferences";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/router/routes";
 import { State } from "@/types/proto/api/common_pb";
@@ -165,7 +166,7 @@ const PagedMemoList = (props: Props) => {
   const { filters, memoView, removeFilter, setFilters, setMemoView } = useMemoFilterContext();
   const { setQuickFindOpen } = useAppSidebar();
   const { maxColumns } = useView();
-  const { compactMode, fullWidth, includeComments } = useDevicePreferences();
+  const { compactMode, fullWidth, contentWidth, includeComments } = useDevicePreferences();
   // A memo's comment preview collapses to one row while the list holds the comments themselves.
   const estimateHeight = useCallback(
     (memo: Memo, options: { columnWidth: number }) => estimateMemoCardHeight(memo, { ...options, commentsCollapsed: includeComments }),
@@ -436,7 +437,12 @@ const PagedMemoList = (props: Props) => {
   const children = (
     <MentionResolutionProvider contents={contents} userNames={userNames}>
       <div ref={layoutMeasureRef} className="w-full">
-        <div className={cn("flex flex-col justify-start w-full mx-auto", useGrid || fullWidth ? "max-w-none" : "max-w-2xl")}>
+        <div
+          className={cn(
+            "flex flex-col justify-start w-full mx-auto",
+            useGrid ? "max-w-none" : getContentWidthClass(contentWidth, fullWidth),
+          )}
+        >
           {useGrid ? (
             <>
               <ColumnGridUntrappedProvider>

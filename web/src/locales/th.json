@@ -143,7 +143,9 @@
     "selected-location": "ตำแหน่งที่เลือก",
     "choose-location": "เลือกตำแหน่ง",
     "unknown-error": "ข้อผิดพลาดที่ไม่รู้จัก",
-    "error-occurred": "เกิดข้อผิดพลาด"
+    "error-occurred": "เกิดข้อผิดพลาด",
+    "upload": "Upload",
+    "rename": "Rename"
   },
   "locale-picker": {
     "search-language": "ค้นหาภาษา",
@@ -333,7 +335,30 @@
     "remove-location": "ลบตำแหน่ง",
     "recording-unsupported": "เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียง",
     "microphone-denied": "การอนุญาตใช้ไมโครโฟนถูกปฏิเสธ",
-    "recording-failed": "เริ่มบันทึกเสียงไม่สำเร็จ"
+    "recording-failed": "เริ่มบันทึกเสียงไม่สำเร็จ",
+    "fullscreen-compose": "Fullscreen compose",
+    "exit-fullscreen-compose": "Exit fullscreen",
+    "toolbar": {
+      "label": "Markdown formatting toolbar",
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading-1": "Heading 1",
+      "heading-2": "Heading 2",
+      "heading-3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inline-code": "Inline code",
+      "quote": "Quote",
+      "bullet-list": "Bullet list",
+      "ordered-list": "Ordered list",
+      "task-list": "Task list",
+      "code-block": "Code block",
+      "divider": "Divider",
+      "table": "Table",
+      "link": "Link",
+      "unlink": "Remove link"
+    }
   },
   "inbox": {
     "failed-to-load": "ไม่สามารถโหลดรายการกล่องจดหมายได้",
@@ -472,7 +497,16 @@
     "full-width": "เต็มความกว้าง",
     "full-width-hint": "Memo ใช้ความกว้างเต็มหน้าต่าง ทั้งในรายการและในหน้าของตัวเอง",
     "include-comments": "รวมความคิดเห็น",
-    "include-comments-hint": "แสดงความคิดเห็นร่วมกับ Memo ในรายการ"
+    "include-comments-hint": "แสดงความคิดเห็นร่วมกับ Memo ในรายการ",
+    "content-width": "Content width",
+    "content-width-adaptive": "Adaptive",
+    "content-width-narrow": "Narrow",
+    "content-width-full": "Full",
+    "content-width-hint": "Adapts the reading column width to your screen size.",
+    "filename": "Filename",
+    "filename-placeholder": "Filename (optional)",
+    "rename-file": "Rename file",
+    "move-to-folder": "Move to folder"
   },
   "message": {
     "archived-successfully": "เก็บถาวรแล้ว",
@@ -564,7 +598,30 @@
       "theme-system-short": "ระบบ",
       "theme-light": "สว่าง",
       "theme-dark": "มืด",
-      "theme-paper": "กระดาษ"
+      "theme-paper": "กระดาษ",
+      "favicon": "Web icon (Favicon)",
+      "favicon-description": "Customize the browser tab icon with a URL, uploaded image, or preset.",
+      "favicon-preset-default": "Default",
+      "favicon-preset-notebook": "Notebook",
+      "favicon-preset-amber": "Amber",
+      "favicon-preset-indigo": "Indigo",
+      "favicon-preset-ink": "Ink",
+      "favicon-too-large": "Icon file must be smaller than 256 KB.",
+      "favicon-read-failed": "Failed to read the icon file.",
+      "background-title": "Background",
+      "background-description": "Choose a minimalist preset or custom image, and adjust blur and opacity.",
+      "bg-preset-none": "Default",
+      "bg-preset-warm-paper": "Warm Paper",
+      "bg-preset-mist-blue": "Mist Blue",
+      "bg-preset-sage-breeze": "Sage Breeze",
+      "bg-preset-lavender-dusk": "Lavender Dusk",
+      "bg-preset-dot-grid": "Dot Grid",
+      "bg-preset-aurora-mesh": "Aurora Mesh",
+      "bg-preset-custom": "Custom",
+      "bg-blur": "Blur",
+      "bg-opacity": "Opacity",
+      "background-too-large": "Background image is too large to store locally.",
+      "background-read-failed": "Failed to read the background image."
     },
     "editor": {
       "label": "โปรแกรมแก้ไข",
@@ -1571,5 +1628,23 @@
     "back": "ย้อนกลับ {{seconds}} วินาที",
     "forward": "ข้ามไป {{seconds}} วินาที",
     "speed": "ความเร็วในการเล่น {{rate}}x"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "folder": {
+    "label": "Folders",
+    "taxonomy-switch": "Switch folders and tags",
+    "unfiled": "Unfiled",
+    "create": "New folder",
+    "rename": "Rename folder",
+    "name-placeholder": "Folder name",
+    "create-success": "Folder created",
+    "create-failed": "Failed to create folder",
+    "rename-success": "Folder renamed",
+    "rename-failed": "Failed to rename folder",
+    "delete-success": "Folder deleted",
+    "delete-failed": "Failed to delete folder"
   }
 }

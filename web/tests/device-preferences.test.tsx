@@ -17,6 +17,7 @@ describe("device preferences", () => {
       doubleClickEdit: false,
       compactMode: false,
       fullWidth: false,
+      contentWidth: "adaptive",
       includeComments: false,
       keepOnDevice: true,
     });
@@ -32,6 +33,7 @@ describe("device preferences", () => {
       doubleClickEdit: false,
       compactMode: true,
       fullWidth: false,
+      contentWidth: "adaptive",
       includeComments: false,
       keepOnDevice: true,
     });
@@ -74,6 +76,7 @@ describe("device preferences", () => {
       doubleClickEdit: false,
       compactMode: false,
       fullWidth: false,
+      contentWidth: "adaptive",
       includeComments: false,
       keepOnDevice: true,
     });
@@ -88,6 +91,7 @@ describe("device preferences", () => {
       doubleClickEdit: true,
       compactMode: false,
       fullWidth: false,
+      contentWidth: "adaptive",
       includeComments: true,
       keepOnDevice: true,
     };

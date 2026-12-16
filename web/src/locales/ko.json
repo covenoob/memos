@@ -143,7 +143,9 @@
     "selected-location": "선택한 위치",
     "choose-location": "위치를 선택하세요",
     "unknown-error": "알 수 없는 오류",
-    "error-occurred": "오류가 발생했습니다"
+    "error-occurred": "오류가 발생했습니다",
+    "upload": "Upload",
+    "rename": "Rename"
   },
   "locale-picker": {
     "search-language": "언어 검색",
@@ -333,7 +335,30 @@
     "remove-location": "위치 제거",
     "recording-unsupported": "이 브라우저에서는 오디오 녹음을 지원하지 않습니다.",
     "microphone-denied": "마이크 권한이 거부되었습니다.",
-    "recording-failed": "오디오 녹음을 시작하지 못했습니다."
+    "recording-failed": "오디오 녹음을 시작하지 못했습니다.",
+    "fullscreen-compose": "Fullscreen compose",
+    "exit-fullscreen-compose": "Exit fullscreen",
+    "toolbar": {
+      "label": "Markdown formatting toolbar",
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading-1": "Heading 1",
+      "heading-2": "Heading 2",
+      "heading-3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inline-code": "Inline code",
+      "quote": "Quote",
+      "bullet-list": "Bullet list",
+      "ordered-list": "Ordered list",
+      "task-list": "Task list",
+      "code-block": "Code block",
+      "divider": "Divider",
+      "table": "Table",
+      "link": "Link",
+      "unlink": "Remove link"
+    }
   },
   "inbox": {
     "failed-to-load": "알림함 항목을 불러오지 못했습니다",
@@ -472,7 +497,16 @@
     "full-width": "전체 너비",
     "full-width-hint": "목록과 개별 페이지에서 Memo를 창 전체 너비로 표시합니다.",
     "include-comments": "댓글 포함",
-    "include-comments-hint": "목록에 Memo와 함께 댓글을 표시합니다."
+    "include-comments-hint": "목록에 Memo와 함께 댓글을 표시합니다.",
+    "content-width": "Content width",
+    "content-width-adaptive": "Adaptive",
+    "content-width-narrow": "Narrow",
+    "content-width-full": "Full",
+    "content-width-hint": "Adapts the reading column width to your screen size.",
+    "filename": "Filename",
+    "filename-placeholder": "Filename (optional)",
+    "rename-file": "Rename file",
+    "move-to-folder": "Move to folder"
   },
   "message": {
     "archived-successfully": "보관됨",
@@ -564,7 +598,30 @@
       "theme-system-short": "시스템",
       "theme-light": "라이트",
       "theme-dark": "다크",
-      "theme-paper": "페이퍼"
+      "theme-paper": "페이퍼",
+      "favicon": "Web icon (Favicon)",
+      "favicon-description": "Customize the browser tab icon with a URL, uploaded image, or preset.",
+      "favicon-preset-default": "Default",
+      "favicon-preset-notebook": "Notebook",
+      "favicon-preset-amber": "Amber",
+      "favicon-preset-indigo": "Indigo",
+      "favicon-preset-ink": "Ink",
+      "favicon-too-large": "Icon file must be smaller than 256 KB.",
+      "favicon-read-failed": "Failed to read the icon file.",
+      "background-title": "Background",
+      "background-description": "Choose a minimalist preset or custom image, and adjust blur and opacity.",
+      "bg-preset-none": "Default",
+      "bg-preset-warm-paper": "Warm Paper",
+      "bg-preset-mist-blue": "Mist Blue",
+      "bg-preset-sage-breeze": "Sage Breeze",
+      "bg-preset-lavender-dusk": "Lavender Dusk",
+      "bg-preset-dot-grid": "Dot Grid",
+      "bg-preset-aurora-mesh": "Aurora Mesh",
+      "bg-preset-custom": "Custom",
+      "bg-blur": "Blur",
+      "bg-opacity": "Opacity",
+      "background-too-large": "Background image is too large to store locally.",
+      "background-read-failed": "Failed to read the background image."
     },
     "editor": {
       "label": "편집기",
@@ -1571,5 +1628,23 @@
     "back": "{{seconds}}초 뒤로",
     "forward": "{{seconds}}초 앞으로",
     "speed": "재생 속도 {{rate}}x"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "folder": {
+    "label": "Folders",
+    "taxonomy-switch": "Switch folders and tags",
+    "unfiled": "Unfiled",
+    "create": "New folder",
+    "rename": "Rename folder",
+    "name-placeholder": "Folder name",
+    "create-success": "Folder created",
+    "create-failed": "Failed to create folder",
+    "rename-success": "Folder renamed",
+    "rename-failed": "Failed to rename folder",
+    "delete-success": "Folder deleted",
+    "delete-failed": "Failed to delete folder"
   }
 }

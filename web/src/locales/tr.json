@@ -174,7 +174,9 @@
     "selected-location": "Seçili konum",
     "choose-location": "Bir konum seç",
     "unknown-error": "Bilinmeyen hata",
-    "error-occurred": "Bir hata oluştu"
+    "error-occurred": "Bir hata oluştu",
+    "upload": "Upload",
+    "rename": "Rename"
   },
   "locale-picker": {
     "search-language": "Dil ara",
@@ -364,7 +366,30 @@
     "remove-location": "Konumu kaldır",
     "recording-unsupported": "Bu tarayıcı ses kaydını desteklemiyor.",
     "microphone-denied": "Mikrofon izni verilmedi.",
-    "recording-failed": "Ses kaydı başlatılamadı."
+    "recording-failed": "Ses kaydı başlatılamadı.",
+    "fullscreen-compose": "Fullscreen compose",
+    "exit-fullscreen-compose": "Exit fullscreen",
+    "toolbar": {
+      "label": "Markdown formatting toolbar",
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading-1": "Heading 1",
+      "heading-2": "Heading 2",
+      "heading-3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inline-code": "Inline code",
+      "quote": "Quote",
+      "bullet-list": "Bullet list",
+      "ordered-list": "Ordered list",
+      "task-list": "Task list",
+      "code-block": "Code block",
+      "divider": "Divider",
+      "table": "Table",
+      "link": "Link",
+      "unlink": "Remove link"
+    }
   },
   "inbox": {
     "failed-to-load": "Bildirim yüklenemedi",
@@ -547,7 +572,16 @@
     "full-width": "Tam genişlik",
     "full-width-hint": "Memo’lar, listelerde ve kendi sayfalarında pencerenin tam genişliğini kullanır.",
     "include-comments": "Yorumları dahil et",
-    "include-comments-hint": "Listelerde yorumları Memo’lar birlikte göster."
+    "include-comments-hint": "Listelerde yorumları Memo’lar birlikte göster.",
+    "content-width": "Content width",
+    "content-width-adaptive": "Adaptive",
+    "content-width-narrow": "Narrow",
+    "content-width-full": "Full",
+    "content-width-hint": "Adapts the reading column width to your screen size.",
+    "filename": "Filename",
+    "filename-placeholder": "Filename (optional)",
+    "rename-file": "Rename file",
+    "move-to-folder": "Move to folder"
   },
   "message": {
     "archived-successfully": "Arşivlendi",
@@ -868,7 +902,30 @@
       "theme-system-short": "Sistem",
       "theme-light": "Açık",
       "theme-dark": "Koyu",
-      "theme-paper": "Kâğıt"
+      "theme-paper": "Kâğıt",
+      "favicon": "Web icon (Favicon)",
+      "favicon-description": "Customize the browser tab icon with a URL, uploaded image, or preset.",
+      "favicon-preset-default": "Default",
+      "favicon-preset-notebook": "Notebook",
+      "favicon-preset-amber": "Amber",
+      "favicon-preset-indigo": "Indigo",
+      "favicon-preset-ink": "Ink",
+      "favicon-too-large": "Icon file must be smaller than 256 KB.",
+      "favicon-read-failed": "Failed to read the icon file.",
+      "background-title": "Background",
+      "background-description": "Choose a minimalist preset or custom image, and adjust blur and opacity.",
+      "bg-preset-none": "Default",
+      "bg-preset-warm-paper": "Warm Paper",
+      "bg-preset-mist-blue": "Mist Blue",
+      "bg-preset-sage-breeze": "Sage Breeze",
+      "bg-preset-lavender-dusk": "Lavender Dusk",
+      "bg-preset-dot-grid": "Dot Grid",
+      "bg-preset-aurora-mesh": "Aurora Mesh",
+      "bg-preset-custom": "Custom",
+      "bg-blur": "Blur",
+      "bg-opacity": "Opacity",
+      "background-too-large": "Background image is too large to store locally.",
+      "background-read-failed": "Failed to read the background image."
     },
     "editor": {
       "label": "Düzenleyici",
@@ -1571,5 +1628,23 @@
     "back": "{{seconds}} saniye geri sar",
     "forward": "{{seconds}} saniye ileri sar",
     "speed": "Oynatma hızı {{rate}}x"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "folder": {
+    "label": "Folders",
+    "taxonomy-switch": "Switch folders and tags",
+    "unfiled": "Unfiled",
+    "create": "New folder",
+    "rename": "Rename folder",
+    "name-placeholder": "Folder name",
+    "create-success": "Folder created",
+    "create-failed": "Failed to create folder",
+    "rename-success": "Folder renamed",
+    "rename-failed": "Failed to rename folder",
+    "delete-success": "Folder deleted",
+    "delete-failed": "Failed to delete folder"
   }
 }

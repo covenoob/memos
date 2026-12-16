@@ -35,7 +35,20 @@ interface AppSidebarContextValue {
   completeMobileClose: (open: boolean) => void;
   quickFindOpen: boolean;
   setQuickFindOpen: (open: boolean) => void;
+  desktopCollapsed: boolean;
+  setDesktopCollapsed: (collapsed: boolean) => void;
+  toggleDesktopCollapsed: () => void;
 }
+
+const SIDEBAR_COLLAPSED_KEY = "memos-sidebar-collapsed";
+
+const readDesktopCollapsed = (): boolean => {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
 
 const AppSidebarContext = createContext<AppSidebarContextValue | null>(null);
 
@@ -48,6 +61,28 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
   const pendingMobileCloseActionRef = useRef<(() => void) | undefined>(undefined);
   const scheduledMobileCloseActionFrameRef = useRef<number | undefined>(undefined);
   const [quickFindOpen, setQuickFindOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsedState] = useState(readDesktopCollapsed);
+
+  const setDesktopCollapsed = useCallback((collapsed: boolean) => {
+    setDesktopCollapsedState(collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const toggleDesktopCollapsed = useCallback(() => {
+    setDesktopCollapsedState((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     pendingMobileCloseActionRef.current = undefined;
@@ -113,8 +148,23 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
       completeMobileClose,
       quickFindOpen,
       setQuickFindOpen,
+      desktopCollapsed,
+      setDesktopCollapsed,
+      toggleDesktopCollapsed,
     }),
-    [attachmentSection, inboxFilter, memoDetail, setMemoDetail, mobileOpen, closeMobileThen, completeMobileClose, quickFindOpen],
+    [
+      attachmentSection,
+      inboxFilter,
+      memoDetail,
+      setMemoDetail,
+      mobileOpen,
+      closeMobileThen,
+      completeMobileClose,
+      quickFindOpen,
+      desktopCollapsed,
+      setDesktopCollapsed,
+      toggleDesktopCollapsed,
+    ],
   );
 
   return <AppSidebarContext.Provider value={value}>{children}</AppSidebarContext.Provider>;

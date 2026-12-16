@@ -1,22 +1,24 @@
-import { Button, Drawer, Tooltip } from "@usememos/ui";
+import { Button, Drawer, Toggle, ToggleGroup, Tooltip } from "@usememos/ui";
 import {
   ArchiveIcon,
   BellIcon,
   CalendarDaysIcon,
   FileAudioIcon,
   FileTextIcon,
+  FolderIcon,
+  HashIcon,
   ImageIcon,
   LibraryIcon,
   ListIcon,
   type LucideIcon,
   MapIcon,
   MenuIcon,
+  PanelLeftCloseIcon,
   PaperclipIcon,
   SearchIcon,
-  SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MAP_MEMO_FILTER } from "@/components/MapView/useMapMemos";
 import { MemoDetailSidebar } from "@/components/MemoDetailSidebar";
@@ -25,7 +27,6 @@ import { DEFAULT_SETTING_SECTION, SETTINGS_SECTIONS } from "@/components/Setting
 import StatisticsView from "@/components/StatisticsView";
 import { type AttachmentSection, type InboxFilter, useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useGlobalMemoEditor } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useAttachmentLibraryStats } from "@/hooks/useAttachmentLibrary";
@@ -40,6 +41,7 @@ import { collectionNavigationPath, ROUTES } from "@/router/routes";
 import { User_Role, UserNotification_Status } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import CommonSidebarContent from "./CommonSidebarContent";
+import FoldersSection from "./FoldersSection";
 import { getSidebarRouteKind } from "./routes";
 import SidebarAccount from "./SidebarAccount";
 import SidebarRow, { SIDEBAR_ROW_CLASSES, SidebarRowIconSlot, sidebarRowStateAttributes, sidebarRowStateClasses } from "./SidebarRow";
@@ -49,20 +51,6 @@ import { HeaderSyncStatus } from "./SyncStatus";
 import { SIDEBAR_NAV_LEADING_SLOT_CLASSES, SIDEBAR_RAIL_CLASSES, sidebarSurfaceVariants } from "./sidebar-layout";
 import TagsSection from "./TagsSection";
 import ViewsSection from "./ViewsSection";
-
-const NewMemoAction = ({ onClick }: { onClick: () => void }) => {
-  const t = useTranslate();
-  const label = t("editor.new-memo");
-
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger
-        render={<Button variant="neutral" onClick={onClick} aria-label={label} data-new-memo-trigger icon={<SquarePenIcon />} />}
-      />
-      <Tooltip.Popup side="bottom">{label}</Tooltip.Popup>
-    </Tooltip.Root>
-  );
-};
 
 /** The calendar is its own month view, so its sidebar narrows by view and tag but skips the heatmap. */
 const CollectionSidebarContent = ({
@@ -95,6 +83,24 @@ const CollectionSidebarContent = ({
   });
 
   const tagStateScope = isUserLevelCollection ? context : `${creatorUsername ?? "all"}${selectedSpaceName ? `:${selectedSpaceName}` : ""}`;
+  const [taxonomyMode, setTaxonomyMode] = useState<"folders" | "tags">(() => {
+    try {
+      return localStorage.getItem("memos-sidebar-taxonomy-mode") === "folders" ? "folders" : "tags";
+    } catch {
+      return "tags";
+    }
+  });
+
+  const handleTaxonomyChange = (next: string[]) => {
+    const value = next[0];
+    if (value !== "folders" && value !== "tags") return;
+    setTaxonomyMode(value);
+    try {
+      localStorage.setItem("memos-sidebar-taxonomy-mode", value);
+    } catch {
+      // Ignore storage errors.
+    }
+  };
 
   return (
     <div className={SIDEBAR_SECTION_STACK_CLASSES}>
@@ -103,9 +109,29 @@ const CollectionSidebarContent = ({
           <StatisticsView statisticsData={statistics} onDateSelect={() => setMobileOpen(false)} />
         </SidebarSection>
       )}
-      {/* Every collection route narrows the same way: views (yours, so signed-in only), days, tags. */}
+      {/* Every collection route narrows the same way: views (yours, so signed-in only), days, folders/tags. */}
       {currentUser && <ViewsSection />}
-      <TagsSection tagCount={tags} scope={tagStateScope} onSelect={() => setMobileOpen(false)} />
+      {currentUser && (
+        <ToggleGroup
+          size="sm"
+          fullWidth
+          aria-label={t("folder.taxonomy-switch")}
+          value={[taxonomyMode]}
+          onValueChange={handleTaxonomyChange}
+        >
+          <Toggle value="folders" icon={<FolderIcon />}>
+            {t("folder.label")}
+          </Toggle>
+          <Toggle value="tags" icon={<HashIcon />}>
+            {t("common.tags")}
+          </Toggle>
+        </ToggleGroup>
+      )}
+      {currentUser && taxonomyMode === "folders" ? (
+        <FoldersSection onSelect={() => setMobileOpen(false)} />
+      ) : (
+        <TagsSection tagCount={tags} scope={tagStateScope} onSelect={() => setMobileOpen(false)} />
+      )}
     </div>
   );
 };
@@ -390,12 +416,28 @@ const GlobalNavigation = () => {
 };
 
 const AppSidebar = ({ className }: { className?: string }) => {
-  const { canOpen: canCompose, openEditor } = useGlobalMemoEditor();
+  const t = useTranslate();
+  const { toggleDesktopCollapsed } = useAppSidebar();
   return (
     <aside className={cn("mu-compact flex h-full w-full select-none flex-col bg-mu-canvas text-mu-text-secondary", className)}>
       <div data-sidebar-header className={cn("flex h-13 shrink-0 items-center justify-between gap-2", SIDEBAR_RAIL_CLASSES)}>
         <SpaceSwitcher className="min-w-0" size="header" />
-        {canCompose && <NewMemoAction onClick={openEditor} />}
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Tooltip.Root>
+            <Tooltip.Trigger
+              render={
+                <Button
+                  variant="ghost"
+                  className="hidden md:inline-flex"
+                  aria-label={t("sidebar.collapse")}
+                  icon={<PanelLeftCloseIcon />}
+                  onClick={toggleDesktopCollapsed}
+                />
+              }
+            />
+            <Tooltip.Popup>{t("sidebar.collapse")}</Tooltip.Popup>
+          </Tooltip.Root>
+        </div>
       </div>
       <GlobalNavigation />
       <div className="mx-3 mt-2 border-t border-mu-line/70" />

@@ -4,6 +4,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 
 export type FilterFactor =
   | "tagSearch"
+  | "folder"
   | "visibility"
   | "contentSearch"
   | "celSearch"
@@ -195,6 +196,10 @@ export function useMemoFilterContext() {
     throw new Error("useMemoFilterContext must be used within MemoFilterProvider");
   }
   return context;
+}
+
+export function useOptionalMemoFilterContext() {
+  return useContext(MemoFilterContext);
 }
 
 // Alias for backwards compatibility during migration

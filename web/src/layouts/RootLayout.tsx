@@ -1,3 +1,5 @@
+import { Button, Tooltip } from "@usememos/ui";
+import { PanelLeftOpenIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom";
@@ -9,13 +11,15 @@ import AppSidebar, {
   SidebarResizeHandle,
   useSidebarWidth,
 } from "@/components/AppSidebar";
-import { AppSidebarProvider } from "@/contexts/AppSidebarContext";
+import { BackgroundLayer } from "@/components/BackgroundLayer";
+import { AppSidebarProvider, useAppSidebar } from "@/contexts/AppSidebarContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { MemoFilterProvider, useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import { SpaceProvider } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
+import { hasActiveBackground, useBackgroundPreferences } from "@/lib/background-preferences";
 import { cn } from "@/lib/utils";
 import { ROUTES, resolveCollectionRoute } from "@/router/routes";
 import { InstanceAccessMode } from "@/types/proto/api/instance_service_pb";
@@ -46,6 +50,7 @@ const DemoBanner = () => {
 };
 
 const RootLayoutContent = () => {
+  const t = useTranslate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const currentUser = useCurrentUser();
@@ -58,6 +63,9 @@ const RootLayoutContent = () => {
   const prevPathnameRef = useRef<string | undefined>(undefined);
   const shellRef = useRef<HTMLDivElement>(null);
   const { width: sidebarWidth, minWidth, maxWidth, setWidth: setSidebarWidth } = useSidebarWidth();
+  const { desktopCollapsed, toggleDesktopCollapsed } = useAppSidebar();
+  const bgPrefs = useBackgroundPreferences();
+  const hasBg = hasActiveBackground(bgPrefs);
 
   useEffect(() => {
     const prevPathname = prevPathnameRef.current;
@@ -86,12 +94,22 @@ const RootLayoutContent = () => {
   return (
     <div
       ref={shellRef}
-      className={cn("w-full bg-mu-canvas", fullBleed ? "h-dvh overflow-hidden" : "min-h-full")}
-      style={{ [SIDEBAR_WIDTH_VAR]: `${sidebarWidth}px` } as CSSProperties}
+      className={cn(
+        "relative isolate w-full",
+        hasBg ? "bg-transparent" : "bg-mu-canvas",
+        fullBleed ? "h-dvh overflow-hidden" : "min-h-full",
+      )}
+      style={{ [SIDEBAR_WIDTH_VAR]: desktopCollapsed ? "0px" : `${sidebarWidth}px` } as CSSProperties}
     >
+      <BackgroundLayer />
       <GlobalMemoEditorProvider container={shellRef}>
-        {md && (
-          <div className="fixed inset-y-0 start-0 z-30 w-(--app-sidebar-width) border-e border-mu-line/70">
+        {md && !desktopCollapsed && (
+          <div
+            className={cn(
+              "fixed inset-y-0 start-0 z-30 w-(--app-sidebar-width) border-e border-mu-line/70",
+              hasBg && "bg-mu-canvas/80 backdrop-blur-md",
+            )}
+          >
             <AppSidebar />
             <SidebarResizeHandle
               width={sidebarWidth}
@@ -100,6 +118,23 @@ const RootLayoutContent = () => {
               onWidthChange={setSidebarWidth}
               targetRef={shellRef}
             />
+          </div>
+        )}
+        {md && desktopCollapsed && (
+          <div className="mu-compact fixed start-3 top-3 z-20">
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    variant="neutral"
+                    aria-label={t("sidebar.expand")}
+                    icon={<PanelLeftOpenIcon />}
+                    onClick={toggleDesktopCollapsed}
+                  />
+                }
+              />
+              <Tooltip.Popup side="right">{t("sidebar.expand")}</Tooltip.Popup>
+            </Tooltip.Root>
           </div>
         )}
         <MobileAppSidebar />

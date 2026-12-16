@@ -25,6 +25,9 @@
     caret-color: var(--mu-text);
     outline: none;
   }
+  &:not([data-focus-mode]) .memo-editor-root {
+    padding-inline-end: 2rem;
+  }
   & .memo-editor-root ::selection {
     background: var(--mu-selection);
   }
@@ -68,6 +71,21 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: memo-focus-enter 150ms var(--mu-ease-out);
   }
+}
+
+.memo-focus-frame[data-fullscreen="true"] {
+  z-index: 50;
+  top: 0;
+  inset-inline: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--room);
+  max-height: var(--room);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+  padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
 }
 @keyframes memo-focus-enter {
   from {

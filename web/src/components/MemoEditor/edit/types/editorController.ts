@@ -7,6 +7,27 @@ export type EditorPosition = Position;
 /** A selection that survives reloading the same Markdown, for restoring the caret across mounts. */
 export type EditorSelection = SelectionJSON;
 
+/** Common Markdown formatting actions exposed to the fullscreen Markdown toolbar. */
+export type MarkdownToolbarAction =
+  | "undo"
+  | "redo"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "bold"
+  | "italic"
+  | "strike"
+  | "code"
+  | "quote"
+  | "bulletList"
+  | "orderedList"
+  | "taskList"
+  | "codeBlock"
+  | "divider"
+  | "table"
+  | "link"
+  | "unlink";
+
 /**
  * The contract the memo editor (Editor) implements. Everything outside the
  * editor implementation talks markdown through this interface and never reaches
@@ -42,4 +63,8 @@ export interface EditorController {
   selectAll(): void;
   /** Turns the blocks the selection touches into task items, keeping their text. Returns whether anything changed. */
   toggleTaskList(): boolean;
+  /** Executes a Markdown toolbar command in either rich or source mode. */
+  execMarkdownAction(action: MarkdownToolbarAction, payload?: { href?: string }): boolean;
+  /** Returns whether the given formatting action is active at the current selection (rich mode). */
+  isMarkdownActionActive(action: MarkdownToolbarAction): boolean;
 }

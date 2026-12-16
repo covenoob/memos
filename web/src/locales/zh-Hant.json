@@ -222,7 +222,9 @@
     "selected-location": "已選取的位置",
     "choose-location": "選擇位置",
     "unknown-error": "未知錯誤",
-    "error-occurred": "發生錯誤"
+    "error-occurred": "發生錯誤",
+    "upload": "Upload",
+    "rename": "Rename"
   },
   "locale-picker": {
     "search-language": "搜尋語言",
@@ -412,7 +414,30 @@
     "remove-location": "移除位置",
     "recording-unsupported": "此瀏覽器不支援錄音。",
     "microphone-denied": "麥克風權限遭拒。",
-    "recording-failed": "無法開始錄音。"
+    "recording-failed": "無法開始錄音。",
+    "fullscreen-compose": "Fullscreen compose",
+    "exit-fullscreen-compose": "Exit fullscreen",
+    "toolbar": {
+      "label": "Markdown formatting toolbar",
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading-1": "Heading 1",
+      "heading-2": "Heading 2",
+      "heading-3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inline-code": "Inline code",
+      "quote": "Quote",
+      "bullet-list": "Bullet list",
+      "ordered-list": "Ordered list",
+      "task-list": "Task list",
+      "code-block": "Code block",
+      "divider": "Divider",
+      "table": "Table",
+      "link": "Link",
+      "unlink": "Remove link"
+    }
   },
   "inbox": {
     "failed-to-load": "載入失敗",
@@ -595,7 +620,16 @@
     "full-width": "全寬顯示",
     "full-width-hint": "Memo 在列表和詳情頁中都使用視窗的全部寬度。",
     "include-comments": "包含留言",
-    "include-comments-hint": "在列表中同時顯示留言與 Memo。"
+    "include-comments-hint": "在列表中同時顯示留言與 Memo。",
+    "content-width": "Content width",
+    "content-width-adaptive": "Adaptive",
+    "content-width-narrow": "Narrow",
+    "content-width-full": "Full",
+    "content-width-hint": "Adapts the reading column width to your screen size.",
+    "filename": "Filename",
+    "filename-placeholder": "Filename (optional)",
+    "rename-file": "Rename file",
+    "move-to-folder": "Move to folder"
   },
   "message": {
     "archived-successfully": "封存成功",
@@ -889,7 +923,30 @@
       "theme-system-short": "系統",
       "theme-light": "淺色",
       "theme-dark": "深色",
-      "theme-paper": "紙張"
+      "theme-paper": "紙張",
+      "favicon": "Web icon (Favicon)",
+      "favicon-description": "Customize the browser tab icon with a URL, uploaded image, or preset.",
+      "favicon-preset-default": "Default",
+      "favicon-preset-notebook": "Notebook",
+      "favicon-preset-amber": "Amber",
+      "favicon-preset-indigo": "Indigo",
+      "favicon-preset-ink": "Ink",
+      "favicon-too-large": "Icon file must be smaller than 256 KB.",
+      "favicon-read-failed": "Failed to read the icon file.",
+      "background-title": "Background",
+      "background-description": "Choose a minimalist preset or custom image, and adjust blur and opacity.",
+      "bg-preset-none": "Default",
+      "bg-preset-warm-paper": "Warm Paper",
+      "bg-preset-mist-blue": "Mist Blue",
+      "bg-preset-sage-breeze": "Sage Breeze",
+      "bg-preset-lavender-dusk": "Lavender Dusk",
+      "bg-preset-dot-grid": "Dot Grid",
+      "bg-preset-aurora-mesh": "Aurora Mesh",
+      "bg-preset-custom": "Custom",
+      "bg-blur": "Blur",
+      "bg-opacity": "Opacity",
+      "background-too-large": "Background image is too large to store locally.",
+      "background-read-failed": "Failed to read the background image."
     },
     "editor": {
       "label": "編輯器",
@@ -1571,5 +1628,23 @@
     "back": "倒退 {{seconds}} 秒",
     "forward": "快轉 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "folder": {
+    "label": "Folders",
+    "taxonomy-switch": "Switch folders and tags",
+    "unfiled": "Unfiled",
+    "create": "New folder",
+    "rename": "Rename folder",
+    "name-placeholder": "Folder name",
+    "create-success": "Folder created",
+    "create-failed": "Failed to create folder",
+    "rename-success": "Folder renamed",
+    "rename-failed": "Failed to rename folder",
+    "delete-success": "Folder deleted",
+    "delete-failed": "Failed to delete folder"
   }
 }

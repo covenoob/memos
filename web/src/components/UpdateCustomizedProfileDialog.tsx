@@ -14,6 +14,7 @@ import {
 } from "@/types/proto/api/instance_service_pb";
 
 import { useTranslate } from "@/utils/i18n";
+import { FaviconPicker } from "./FaviconPicker";
 
 interface Props {
   open: boolean;
@@ -42,12 +43,6 @@ function UpdateCustomizedProfileDialog({ open, onOpenChange, onSuccess }: Props)
     fieldErrors.clear("title");
     setPartialState({
       title: e.target.value as string,
-    });
-  };
-
-  const handleLogoUrlChanged = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPartialState({
-      logoUrl: e.target.value as string,
     });
   };
 
@@ -117,7 +112,7 @@ function UpdateCustomizedProfileDialog({ open, onOpenChange, onSuccess }: Props)
 
           <Field.Root>
             <Field.Label>{t("setting.system.customize-server.icon-url")}</Field.Label>
-            <Input id="icon-url" type="text" value={customProfile.logoUrl} onChange={handleLogoUrlChanged} />
+            <FaviconPicker inputId="icon-url" value={customProfile.logoUrl} onChange={(logoUrl) => setPartialState({ logoUrl })} />
           </Field.Root>
 
           <Field.Root>

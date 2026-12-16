@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, FileTextIcon } from "lucide-react";
 import {
   forwardRef,
   memo,
@@ -236,6 +236,13 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
         showVisibility={showVisibility}
         showSpace={showSpace}
       />
+
+      {!isEditing && memoData.filename && (
+        <div className="flex items-center gap-1.5 pt-0.5 text-mu-text">
+          <FileTextIcon aria-hidden="true" className="mu-icon-sm shrink-0 text-mu-text-secondary" />
+          <span className="min-w-0 truncate mu-label text-mu-text">{memoData.filename}</span>
+        </div>
+      )}
 
       {pending && !isEditing && <SyncFailureNotice item={pending} />}
 

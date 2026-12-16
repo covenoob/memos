@@ -7,6 +7,7 @@ import {
   CheckCircleIcon,
   CodeIcon,
   EyeIcon,
+  FolderIcon,
   HashIcon,
   ImageIcon,
   LinkIcon,
@@ -22,6 +23,7 @@ import MemoViewIcon from "@/components/MemoViewIcon";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { type FilterFactor, getMemoFilterKey, type MemoFilter, useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useFolders } from "@/hooks/useFolderQueries";
 import { useMemoViews } from "@/hooks/useUserQueries";
 import { getMemoViewId, isMemoCollectionRoute } from "@/lib/memo-views";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,10 @@ const FILTER_CONFIGS: Record<FilterFactor, FilterConfig> = {
   tagSearch: {
     icon: HashIcon,
     getLabel: (value) => value,
+  },
+  folder: {
+    icon: FolderIcon,
+    getLabel: (value, t) => (value === "__unfiled__" ? t("folder.unfiled") : value.replace(/^folders\//, "")),
   },
   visibility: {
     icon: EyeIcon,
@@ -167,6 +173,7 @@ const MemoFilters = ({ className }: { className?: string }) => {
   const location = useLocation();
   const currentUser = useCurrentUser();
   const { filters, memoView, removeFilter, setMemoView } = useMemoFilterContext();
+  const { data: folders = [] } = useFolders(filters.some((f) => f.factor === "folder"));
   const { setQuickFindOpen } = useAppSidebar();
   // A remembered view only narrows the collection routes; elsewhere it is dormant and must not be echoed.
   const viewApplies = memoView !== undefined && isMemoCollectionRoute(location.pathname);
@@ -177,6 +184,10 @@ const MemoFilters = ({ className }: { className?: string }) => {
   };
 
   const getFilterDisplayText = (filter: MemoFilter): string => {
+    if (filter.factor === "folder" && filter.value !== "__unfiled__") {
+      const matched = folders.find((item) => item.name === filter.value);
+      if (matched?.title) return matched.title;
+    }
     const config = FILTER_CONFIGS[filter.factor];
     if (!config) {
       return filter.value || filter.factor;

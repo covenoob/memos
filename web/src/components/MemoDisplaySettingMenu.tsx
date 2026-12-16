@@ -3,6 +3,7 @@ import { ChevronDownIcon, Columns2Icon, Columns3Icon, InfinityIcon, type LucideI
 import type { RefObject } from "react";
 import { MAX_COLUMNS_VALUES, type MemoMaxColumns, useView } from "@/contexts/ViewContext";
 import { updateDevicePreferences, useDevicePreferences } from "@/hooks/useDevicePreferences";
+import type { ContentWidthMode } from "@/lib/device-preferences";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
 
@@ -23,10 +24,15 @@ const LAYOUT_OPTIONS: Record<MemoMaxColumns, { icon: LucideIcon; key: "layout-li
 function MemoDisplaySettingsContent() {
   const t = useTranslate();
   const { orderByTimeAsc, timeBasis, maxColumns, setTimeBasis, setOrderByTimeAsc, setMaxColumns } = useView();
-  const { fullWidth } = useDevicePreferences();
+  const { fullWidth, contentWidth } = useDevicePreferences();
 
   const timeBasisOptions = { create_time: t("common.created-at"), update_time: t("common.last-updated-at") };
   const sortOrderOptions = { desc: t("memo.newest-first"), asc: t("memo.oldest-first") };
+  const contentWidthOptions: Record<ContentWidthMode, string> = {
+    adaptive: t("memo.content-width-adaptive"),
+    narrow: t("memo.content-width-narrow"),
+    full: t("memo.content-width-full"),
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -62,7 +68,37 @@ function MemoDisplaySettingsContent() {
       <Field.Root orientation="horizontal" size="md">
         <Field.Label>{t("memo.full-width")}</Field.Label>
         <Field.Description className="w-0 min-w-full text-pretty">{t("memo.full-width-hint")}</Field.Description>
-        <Switch checked={fullWidth} onCheckedChange={(checked) => updateDevicePreferences({ fullWidth: checked })} />
+        <Switch
+          checked={fullWidth}
+          onCheckedChange={(checked) =>
+            updateDevicePreferences({
+              fullWidth: checked,
+              contentWidth: checked ? "full" : contentWidth === "full" ? "adaptive" : contentWidth,
+            })
+          }
+        />
+      </Field.Root>
+
+      <Field.Root orientation="horizontal" size="md">
+        <Field.Label>{t("memo.content-width")}</Field.Label>
+        <Select.Root
+          items={contentWidthOptions}
+          value={fullWidth ? "full" : contentWidth}
+          onValueChange={(value) => {
+            if (!value) return;
+            const next = value as ContentWidthMode;
+            updateDevicePreferences({ contentWidth: next, fullWidth: next === "full" });
+          }}
+        >
+          <Select.Trigger className="min-w-28">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Popup>
+            <Select.Item value="adaptive">{contentWidthOptions.adaptive}</Select.Item>
+            <Select.Item value="narrow">{contentWidthOptions.narrow}</Select.Item>
+            <Select.Item value="full">{contentWidthOptions.full}</Select.Item>
+          </Select.Popup>
+        </Select.Root>
       </Field.Root>
 
       <Separator />

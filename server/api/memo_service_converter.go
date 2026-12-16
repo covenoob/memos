@@ -84,6 +84,13 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		parentName := buildMemoName(*memo.ParentUID)
 		memoMessage.Parent = &parentName
 	}
+	if memo.FolderUID != nil {
+		folderName := buildFolderName(*memo.FolderUID)
+		memoMessage.Folder = &folderName
+	}
+	if memo.Filename != nil {
+		memoMessage.Filename = memo.Filename
+	}
 
 	// Reactions have no independent audience and are readable whenever this
 	// memo is readable. Conversion is reached only after memo authorization.

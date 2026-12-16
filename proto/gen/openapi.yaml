@@ -3342,6 +3342,108 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/v1/folders:
+        get:
+            tags:
+                - FolderService
+            description: ListFolders returns folders belonging to the authenticated user.
+            operationId: FolderService_ListFolders
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListFoldersResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - FolderService
+            description: CreateFolder creates a new folder for the authenticated user.
+            operationId: FolderService_CreateFolder
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Folder'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Folder'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/folders/{folder}:
+        delete:
+            tags:
+                - FolderService
+            description: DeleteFolder deletes a folder and moves its memos back to unfiled.
+            operationId: FolderService_DeleteFolder
+            parameters:
+                - name: folder
+                  in: path
+                  description: The folder id.
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        patch:
+            tags:
+                - FolderService
+            description: UpdateFolder updates a folder's name or display order.
+            operationId: FolderService_UpdateFolder
+            parameters:
+                - name: folder
+                  in: path
+                  description: The folder id.
+                  required: true
+                  schema:
+                    type: string
+                - name: updateMask
+                  in: query
+                  schema:
+                    type: string
+                    format: field-mask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Folder'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Folder'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
 components:
     schemas:
         AICapability:
@@ -3857,6 +3959,40 @@ components:
             description: |-
                 FieldMapping maps user info claims of an OAuth2 identity provider to user fields.
                  Each field holds the name of a claim.
+        Folder:
+            required:
+                - title
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: 'Identifier. Format: folders/{folder}'
+                creator:
+                    readOnly: true
+                    type: string
+                    description: 'Output only. Format: users/{user}'
+                title:
+                    type: string
+                    description: Required. Display name of the folder.
+                displayOrder:
+                    type: integer
+                    description: Optional. Display order for sorting folders.
+                    format: int32
+                memoCount:
+                    readOnly: true
+                    type: integer
+                    description: Output only. Number of normal memos currently in this folder.
+                    format: int32
+                createTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. Creation time.
+                    format: date-time
+                updateTime:
+                    readOnly: true
+                    type: string
+                    description: Output only. Last update time.
+                    format: date-time
         GeneralSetting_CustomProfile:
             type: object
             properties:
@@ -4566,6 +4702,13 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for AttachmentService.ListAttachments.
+        ListFoldersResponse:
+            type: object
+            properties:
+                folders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Folder'
         ListIdentityProvidersResponse:
             type: object
             properties:
@@ -4947,6 +5090,14 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                folder:
+                    type: string
+                    description: |-
+                        Optional. The folder in which the memo is placed.
+                         Format: folders/{folder}
+                filename:
+                    type: string
+                    description: Optional. The custom filename/title for the memo.
             description: Memo is a Markdown note written by a user.
         MemoRelation:
             required:
@@ -6299,6 +6450,8 @@ tags:
       description: AttachmentService manages files attached to memos.
     - name: AuthService
       description: 'AuthService manages sign-in sessions: it issues, refreshes, and revokes the tokens that authenticate API calls.'
+    - name: FolderService
+      description: FolderService manages single-level folders for organizing memos.
     - name: IdentityProviderService
       description: IdentityProviderService manages the external identity providers users can sign in with.
     - name: InstanceService

@@ -4,13 +4,17 @@ import { useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { updateDevicePreferences, useDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useUpdateUserGeneralSetting } from "@/hooks/useUserQueries";
+import { setCustomFavicon, useCustomFavicon } from "@/lib/branding";
+import type { ContentWidthMode } from "@/lib/device-preferences";
 import { UserSetting_GeneralSetting, UserSetting_GeneralSettingSchema } from "@/types/proto/api/user_service_pb";
 import { loadLocale, useTranslate } from "@/utils/i18n";
 import { convertVisibilityFromString, DEFAULT_VISIBILITY_OPTIONS } from "@/utils/memo";
 import { loadTheme } from "@/utils/theme";
+import { FaviconPicker } from "../FaviconPicker";
 import LocaleSelect from "../LocaleSelect";
 import ThemeSelect from "../ThemeSelect";
 import VisibilityIcon from "../VisibilityIcon";
+import { BackgroundSettings } from "./BackgroundSettings";
 import SettingGroup from "./SettingGroup";
 import { SettingList, SettingListItem } from "./SettingList";
 import SettingSection from "./SettingSection";
@@ -20,6 +24,15 @@ const PreferencesSection = () => {
   const { currentUser, userGeneralSetting: generalSetting, refetchSettings } = useAuth();
   const { mutate: updateUserGeneralSetting, isPending: isUpdatingGeneralSetting } = useUpdateUserGeneralSetting(currentUser?.name);
   const devicePreferences = useDevicePreferences();
+  const customFavicon = useCustomFavicon();
+  const contentWidthOptions = useMemo(
+    () => [
+      { value: "adaptive", label: t("memo.content-width-adaptive") },
+      { value: "narrow", label: t("memo.content-width-narrow") },
+      { value: "full", label: t("memo.content-width-full") },
+    ],
+    [t],
+  );
 
   const handleLocaleSelectChange = (locale: Locale) => {
     // Apply locale immediately for instant UI feedback and persist to localStorage
@@ -97,7 +110,21 @@ const PreferencesSection = () => {
           <SettingListItem label={t("setting.preference.theme")} description={t("setting.preference.theme-description")}>
             <ThemeSelect value={setting.theme} onValueChange={handleThemeChange} />
           </SettingListItem>
+
+          <SettingListItem label={t("setting.preference.favicon")} description={t("setting.preference.favicon-description")}>
+            <div className="w-full max-w-sm">
+              <FaviconPicker inputId="preference-favicon" value={customFavicon} onChange={setCustomFavicon} />
+            </div>
+          </SettingListItem>
         </SettingList>
+      </SettingGroup>
+
+      <SettingGroup
+        title={t("setting.preference.background-title")}
+        description={t("setting.preference.background-description")}
+        showSeparator
+      >
+        <BackgroundSettings />
       </SettingGroup>
 
       <SettingGroup
@@ -186,8 +213,40 @@ const PreferencesSection = () => {
             <Switch
               aria-label={t("memo.full-width")}
               checked={devicePreferences.fullWidth}
-              onCheckedChange={(fullWidth) => updateDevicePreferences({ fullWidth })}
+              onCheckedChange={(fullWidth) =>
+                updateDevicePreferences({
+                  fullWidth,
+                  contentWidth: fullWidth
+                    ? "full"
+                    : devicePreferences.contentWidth === "full"
+                      ? "adaptive"
+                      : devicePreferences.contentWidth,
+                })
+              }
             />
+          </SettingListItem>
+
+          <SettingListItem label={t("memo.content-width")} description={t("memo.content-width-hint")}>
+            <Select.Root
+              value={devicePreferences.fullWidth ? "full" : devicePreferences.contentWidth}
+              items={contentWidthOptions}
+              onValueChange={(value) => {
+                if (!value) return;
+                const next = value as ContentWidthMode;
+                updateDevicePreferences({ contentWidth: next, fullWidth: next === "full" });
+              }}
+            >
+              <Select.Trigger className="min-w-fit">
+                <Select.Value />
+              </Select.Trigger>
+              <Select.Popup>
+                {contentWidthOptions.map((option) => (
+                  <Select.Item key={option.value} value={option.value} className="whitespace-nowrap">
+                    {option.label}
+                  </Select.Item>
+                ))}
+              </Select.Popup>
+            </Select.Root>
           </SettingListItem>
 
           <SettingListItem label={t("memo.include-comments")} description={t("memo.include-comments-hint")}>

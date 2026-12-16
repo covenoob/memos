@@ -4,6 +4,8 @@
  * devices, and from the Timeline view options, which only shape the feed. A choice that
  * applies wherever memos are shown belongs here, not in a view option.
  */
+export type ContentWidthMode = "adaptive" | "narrow" | "full";
+
 export interface DevicePreferences {
   /** Render bare links as preview cards wherever a memo is shown. */
   linkPreview: boolean;
@@ -13,6 +15,8 @@ export interface DevicePreferences {
   compactMode: boolean;
   /** Let memos use the whole width of the window, in every memo list and on a memo's own page. */
   fullWidth: boolean;
+  /** Reading column width mode on desktop when not in grid or full-width mode. */
+  contentWidth: ContentWidthMode;
   /** Show comments beside memos in every memo list, and count them in the lists' statistics. */
   includeComments: boolean;
   /**
@@ -29,11 +33,21 @@ export const DEFAULT_DEVICE_PREFERENCES: DevicePreferences = {
   doubleClickEdit: false,
   compactMode: false,
   fullWidth: false,
+  contentWidth: "adaptive",
   includeComments: false,
   keepOnDevice: true,
 };
 
 const readBoolean = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
+const readContentWidth = (value: unknown, fallback: ContentWidthMode): ContentWidthMode =>
+  value === "adaptive" || value === "narrow" || value === "full" ? value : fallback;
+
+/** Resolves the Tailwind max-width class for memo columns and centered editors. */
+export const getContentWidthClass = (contentWidth: ContentWidthMode = "adaptive", fullWidth = false): string => {
+  if (fullWidth || contentWidth === "full") return "max-w-none";
+  if (contentWidth === "narrow") return "max-w-2xl";
+  return "max-w-4xl lg:max-w-5xl xl:max-w-6xl";
+};
 
 const parse = (raw: string | null): DevicePreferences => {
   if (raw === null) return DEFAULT_DEVICE_PREFERENCES;
@@ -44,6 +58,7 @@ const parse = (raw: string | null): DevicePreferences => {
       doubleClickEdit: readBoolean(data.doubleClickEdit, DEFAULT_DEVICE_PREFERENCES.doubleClickEdit),
       compactMode: readBoolean(data.compactMode, DEFAULT_DEVICE_PREFERENCES.compactMode),
       fullWidth: readBoolean(data.fullWidth, DEFAULT_DEVICE_PREFERENCES.fullWidth),
+      contentWidth: readContentWidth(data.contentWidth, DEFAULT_DEVICE_PREFERENCES.contentWidth),
       includeComments: readBoolean(data.includeComments, DEFAULT_DEVICE_PREFERENCES.includeComments),
       keepOnDevice: readBoolean(data.keepOnDevice, DEFAULT_DEVICE_PREFERENCES.keepOnDevice),
     };

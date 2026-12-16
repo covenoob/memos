@@ -15,6 +15,10 @@ export interface EditorState {
     visibility: Visibility;
     /** Destination chosen in an unscoped new-memo composer. */
     space?: string;
+    /** Optional single-level folder (`folders/{uid}`). */
+    folder?: string;
+    /** Optional custom filename/title for the memo. */
+    filename?: string;
     attachments: Attachment[];
     relations: MemoRelation[];
     location?: Location;

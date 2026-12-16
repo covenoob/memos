@@ -33,18 +33,19 @@ interface FrameProps {
   footer: ReactNode;
   className: string;
   expanded: boolean;
+  fullscreen?: boolean;
   hosted: boolean;
   onCollapse: () => void;
 }
 
 // Keep the same editor DOM and undo stack while Base UI takes over focus,
 // background interaction and Escape. The global composer already has a dialog.
-export function FocusModeFrame({ ref, children, footer, className, expanded, hosted, onCollapse }: FrameProps) {
+export function FocusModeFrame({ ref, children, footer, className, expanded, fullscreen, hosted, onCollapse }: FrameProps) {
   const t = useTranslate();
   const anchor = useRef<HTMLDivElement>(null);
   if (hosted)
     return (
-      <div ref={ref} className={className}>
+      <div ref={ref} data-fullscreen={expanded && fullscreen ? "true" : undefined} className={className}>
         {children}
         {footer}
       </div>
@@ -64,6 +65,7 @@ export function FocusModeFrame({ ref, children, footer, className, expanded, hos
           {expanded && <Dialog.Backdrop forceRender className="fixed inset-0 z-(--mu-layer-overlay) bg-mu-overlay backdrop-blur-sm" />}
           <Dialog.Popup
             ref={expanded ? ref : undefined}
+            data-fullscreen={expanded && fullscreen ? "true" : undefined}
             className={expanded ? className : "contents"}
             onKeyDown={stopHandledEscape}
             hidden={false}

@@ -217,7 +217,9 @@
     "selected-location": "Vald stad",
     "choose-location": "Vel ein stad",
     "unknown-error": "Ukjend feil",
-    "error-occurred": "Det oppstod ein feil"
+    "error-occurred": "Det oppstod ein feil",
+    "upload": "Upload",
+    "rename": "Rename"
   },
   "demo": {
     "banner-description": "Prøv deg gjerne fram! Denne demoen vert nullstilt med jamne mellomrom.",
@@ -408,7 +410,30 @@
     "remove-location": "Fjern staden",
     "recording-unsupported": "Ljodopptak er ikkje støtta i denne nettlesaren.",
     "microphone-denied": "Tilgang til mikrofonen vart avslått.",
-    "recording-failed": "Klarte ikkje å starte ljodopptaket."
+    "recording-failed": "Klarte ikkje å starte ljodopptaket.",
+    "fullscreen-compose": "Fullscreen compose",
+    "exit-fullscreen-compose": "Exit fullscreen",
+    "toolbar": {
+      "label": "Markdown formatting toolbar",
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading-1": "Heading 1",
+      "heading-2": "Heading 2",
+      "heading-3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inline-code": "Inline code",
+      "quote": "Quote",
+      "bullet-list": "Bullet list",
+      "ordered-list": "Ordered list",
+      "task-list": "Task list",
+      "code-block": "Code block",
+      "divider": "Divider",
+      "table": "Table",
+      "link": "Link",
+      "unlink": "Remove link"
+    }
   },
   "inbox": {
     "failed-to-load": "Klarte diverre ikkje å laste innbokselementet",
@@ -618,7 +643,16 @@
     "full-width": "Full breidd",
     "full-width-hint": "Memo brukar heile vindaugsbreidda, i lister og på si eiga side.",
     "include-comments": "Inkluder kommentarar",
-    "include-comments-hint": "Vis kommentarar saman med Memo i lister."
+    "include-comments-hint": "Vis kommentarar saman med Memo i lister.",
+    "content-width": "Content width",
+    "content-width-adaptive": "Adaptive",
+    "content-width-narrow": "Narrow",
+    "content-width-full": "Full",
+    "content-width-hint": "Adapts the reading column width to your screen size.",
+    "filename": "Filename",
+    "filename-placeholder": "Filename (optional)",
+    "rename-file": "Rename file",
+    "move-to-folder": "Move to folder"
   },
   "message": {
     "archived-successfully": "Arkivert",
@@ -1102,7 +1136,30 @@
       "theme-system-short": "System",
       "theme-light": "Lyst",
       "theme-dark": "Mørkt",
-      "theme-paper": "Papir"
+      "theme-paper": "Papir",
+      "favicon": "Web icon (Favicon)",
+      "favicon-description": "Customize the browser tab icon with a URL, uploaded image, or preset.",
+      "favicon-preset-default": "Default",
+      "favicon-preset-notebook": "Notebook",
+      "favicon-preset-amber": "Amber",
+      "favicon-preset-indigo": "Indigo",
+      "favicon-preset-ink": "Ink",
+      "favicon-too-large": "Icon file must be smaller than 256 KB.",
+      "favicon-read-failed": "Failed to read the icon file.",
+      "background-title": "Background",
+      "background-description": "Choose a minimalist preset or custom image, and adjust blur and opacity.",
+      "bg-preset-none": "Default",
+      "bg-preset-warm-paper": "Warm Paper",
+      "bg-preset-mist-blue": "Mist Blue",
+      "bg-preset-sage-breeze": "Sage Breeze",
+      "bg-preset-lavender-dusk": "Lavender Dusk",
+      "bg-preset-dot-grid": "Dot Grid",
+      "bg-preset-aurora-mesh": "Aurora Mesh",
+      "bg-preset-custom": "Custom",
+      "bg-blur": "Blur",
+      "bg-opacity": "Opacity",
+      "background-too-large": "Background image is too large to store locally.",
+      "background-read-failed": "Failed to read the background image."
     },
     "editor": {
       "label": "Redigering",
@@ -1571,5 +1628,23 @@
     "back": "{{seconds}} sekund tilbake",
     "forward": "{{seconds}} sekund fram",
     "speed": "Avspelingsfart {{rate}}x"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "folder": {
+    "label": "Folders",
+    "taxonomy-switch": "Switch folders and tags",
+    "unfiled": "Unfiled",
+    "create": "New folder",
+    "rename": "Rename folder",
+    "name-placeholder": "Folder name",
+    "create-success": "Folder created",
+    "create-failed": "Failed to create folder",
+    "rename-success": "Folder renamed",
+    "rename-failed": "Failed to rename folder",
+    "delete-success": "Folder deleted",
+    "delete-failed": "Failed to delete folder"
   }
 }

@@ -1,7 +1,7 @@
 import { type Block, type Editor, inlineText, type Widget } from "@usememos/editor";
 import { collectTags, parseMemoMarkdown } from "@/lib/memo-markdown";
 import { isCompleteTagValue } from "@/utils/tag-grammar";
-import type { EditorController } from "./types/editorController";
+import type { EditorController, MarkdownToolbarAction } from "./types/editorController";
 import { renderUploadAnchor } from "./uploadAnchors";
 
 /** The live editor, or null before it mounts and after it is destroyed. */
@@ -114,5 +114,125 @@ export function createController(getEditor: EditorGetter, onReplace: (markdown: 
     },
     selectAll: () => live(getEditor)?.commands.selectAll(),
     toggleTaskList: () => live(getEditor)?.commands.toggleTaskList() ?? false,
+    execMarkdownAction: (action, payload) => {
+      const editor = live(getEditor);
+      if (!editor) return false;
+
+      if (action === "undo") return editor.commands.undo();
+      if (action === "redo") return editor.commands.redo();
+
+      if (editor.mode === "source") {
+        const sourceInsertMap: Partial<Record<MarkdownToolbarAction, string>> = {
+          h1: "# ",
+          h2: "## ",
+          h3: "### ",
+          bold: "**bold**",
+          italic: "*italic*",
+          strike: "~~text~~",
+          code: "`code`",
+          quote: "> ",
+          bulletList: "- ",
+          orderedList: "1. ",
+          taskList: "- [ ] ",
+          codeBlock: "```\n\n```",
+          divider: "\n---\n",
+          table: "| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n|  |  |  |",
+          link: `[link](${payload?.href || "https://"})`,
+        };
+        const snippet = sourceInsertMap[action];
+        if (!snippet) return false;
+        const ok = editor.commands.insertText(snippet);
+        editor.focus();
+        return ok;
+      }
+
+      let ok = false;
+      switch (action) {
+        case "h1":
+          ok = editor.commands.toggleHeading({ level: 1 });
+          break;
+        case "h2":
+          ok = editor.commands.toggleHeading({ level: 2 });
+          break;
+        case "h3":
+          ok = editor.commands.toggleHeading({ level: 3 });
+          break;
+        case "bold":
+          ok = editor.commands.toggleBold();
+          break;
+        case "italic":
+          ok = editor.commands.toggleItalic();
+          break;
+        case "strike":
+          ok = editor.commands.toggleStrike();
+          break;
+        case "code":
+          ok = editor.commands.toggleCode();
+          break;
+        case "quote":
+          ok = editor.commands.toggleBlockquote();
+          break;
+        case "bulletList":
+          ok = editor.commands.toggleBulletList();
+          break;
+        case "orderedList":
+          ok = editor.commands.toggleOrderedList();
+          break;
+        case "taskList":
+          ok = editor.commands.toggleTaskList();
+          break;
+        case "codeBlock":
+          ok = editor.commands.toggleCodeBlock();
+          break;
+        case "divider":
+          ok = editor.commands.insertDivider();
+          break;
+        case "table":
+          ok = editor.commands.insertTable({ rows: 3, cols: 3 });
+          break;
+        case "link":
+          ok = payload?.href ? editor.commands.setLink({ href: payload.href }) : false;
+          break;
+        case "unlink":
+          ok = editor.commands.unsetLink();
+          break;
+      }
+      editor.focus();
+      return ok;
+    },
+    isMarkdownActionActive: (action) => {
+      const editor = live(getEditor);
+      if (!editor || editor.mode === "source") return false;
+      switch (action) {
+        case "h1":
+          return editor.isActive("heading", { level: 1 });
+        case "h2":
+          return editor.isActive("heading", { level: 2 });
+        case "h3":
+          return editor.isActive("heading", { level: 3 });
+        case "bold":
+          return editor.isActive("bold");
+        case "italic":
+          return editor.isActive("italic");
+        case "strike":
+          return editor.isActive("strike");
+        case "code":
+          return editor.isActive("code");
+        case "quote":
+          return editor.isActive("blockquote");
+        case "bulletList":
+          return editor.isActive("bulletList");
+        case "orderedList":
+          return editor.isActive("orderedList");
+        case "taskList":
+          return editor.isActive("taskList");
+        case "codeBlock":
+          return editor.isActive("codeBlock");
+        case "link":
+          return editor.isActive("link");
+        default:
+          return false;
+      }
+    },
   };
 }

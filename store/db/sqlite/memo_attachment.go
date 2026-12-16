@@ -230,6 +230,16 @@ func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *sto
 	} else if v := update.SpaceID; v != nil {
 		set, args = append(set, "`space_id` = ?"), append(args, *v)
 	}
+	if update.ClearFolder {
+		set = append(set, "`folder_id` = NULL")
+	} else if v := update.FolderID; v != nil {
+		set, args = append(set, "`folder_id` = ?"), append(args, *v)
+	}
+	if update.ClearFilename {
+		set = append(set, "`filename` = NULL")
+	} else if v := update.Filename; v != nil {
+		set, args = append(set, "`filename` = ?"), append(args, *v)
+	}
 	if len(set) == 0 {
 		return nil
 	}

@@ -59,6 +59,14 @@ function buildUpdateMask(
     patch.space = state.metadata.space ?? "";
     patch.visibility = state.metadata.visibility;
   }
+  if ((state.metadata.folder || undefined) !== (prevMemo.folder || undefined)) {
+    mask.add("folder");
+    patch.folder = state.metadata.folder ?? "";
+  }
+  if ((state.metadata.filename?.trim() || undefined) !== (prevMemo.filename?.trim() || undefined)) {
+    mask.add("filename");
+    patch.filename = state.metadata.filename?.trim() ?? "";
+  }
   if (!isEqual(allAttachments, prevMemo.attachments)) {
     mask.add("attachments");
     patch.attachments = toAttachmentReferences(allAttachments);
@@ -245,6 +253,8 @@ export const memoService = {
           ? options.parentSpace
           : undefined
         : (options.space ?? state.metadata.space),
+      folder: options.parentMemoName ? undefined : state.metadata.folder || undefined,
+      filename: options.parentMemoName ? undefined : state.metadata.filename?.trim() || undefined,
     });
 
     const memo = await operations.createMemo(memoData, options.parentMemoName, queuedFiles);
@@ -262,6 +272,8 @@ export const memoService = {
       metadata: {
         visibility: memo.visibility,
         space: memo.space || undefined,
+        folder: memo.folder || undefined,
+        filename: memo.filename || undefined,
         attachments: memo.attachments,
         relations: memo.relations,
         location: memo.location,

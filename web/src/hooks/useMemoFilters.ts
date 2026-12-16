@@ -64,6 +64,12 @@ export const buildMemoFilter = ({
       conditions.push(filter.value);
     } else if (filter.factor === "tagSearch") {
       conditions.push(`tag in [${escapeFilterValue(filter.value)}]`);
+    } else if (filter.factor === "folder") {
+      if (filter.value === "__unfiled__") {
+        conditions.push(`folder == null`);
+      } else {
+        conditions.push(`folder == ${escapeFilterValue(filter.value)}`);
+      }
     } else if (filter.factor === "pinned") {
       if (includePinned) {
         conditions.push(`pinned`);

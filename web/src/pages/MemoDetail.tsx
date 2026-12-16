@@ -16,6 +16,7 @@ import useMemoDetailError from "@/hooks/useMemoDetailError";
 import { useInfiniteMemoComments, useMemo, useMemoRecord } from "@/hooks/useMemoQueries";
 import { useSharedMemo, withShareAttachmentLinks } from "@/hooks/useMemoShareQueries";
 import { usePendingComments } from "@/hooks/useOutbox";
+import { getContentWidthClass } from "@/lib/device-preferences";
 import { LEGACY_MEMO_COMMENTS_ANCHOR_ID, MEMO_COMMENTS_ANCHOR_ID } from "@/lib/memo-comments";
 import { memoNamePrefix } from "@/lib/resource-names";
 import { isMemoBlurred } from "@/lib/tag";
@@ -105,8 +106,8 @@ const MemoDetail = () => {
   const handleShareImageOpen = useCallback(() => setShareImageDialogOpen(true), []);
   const handleEdit = useCallback(() => memoViewRef.current?.openEditor(), []);
   // The memo keeps the width it has in a list: the reading column, or the whole window.
-  const { fullWidth } = useDevicePreferences();
-  const columnClassName = cn("mx-auto w-full", !fullWidth && "max-w-2xl");
+  const { fullWidth, contentWidth } = useDevicePreferences();
+  const columnClassName = cn("mx-auto w-full", getContentWidthClass(contentWidth, fullWidth));
 
   // Detect share mode from the route parameter.
   const shareToken = params.token;

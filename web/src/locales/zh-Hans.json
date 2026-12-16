@@ -179,7 +179,9 @@
     "selected-location": "已选位置",
     "choose-location": "选择位置",
     "unknown-error": "未知错误",
-    "error-occurred": "发生错误"
+    "error-occurred": "发生错误",
+    "upload": "上传",
+    "rename": "重命名"
   },
   "locale-picker": {
     "search-language": "搜索语言",
@@ -369,7 +371,30 @@
     "remove-location": "移除位置",
     "recording-unsupported": "此浏览器不支持录音。",
     "microphone-denied": "麦克风权限被拒绝。",
-    "recording-failed": "无法开始录音。"
+    "recording-failed": "无法开始录音。",
+    "fullscreen-compose": "全屏编写",
+    "exit-fullscreen-compose": "退出全屏",
+    "toolbar": {
+      "label": "Markdown 格式工具栏",
+      "undo": "撤销",
+      "redo": "重做",
+      "heading-1": "一级标题",
+      "heading-2": "二级标题",
+      "heading-3": "三级标题",
+      "bold": "粗体",
+      "italic": "斜体",
+      "strikethrough": "删除线",
+      "inline-code": "行内代码",
+      "quote": "引用",
+      "bullet-list": "无序列表",
+      "ordered-list": "有序列表",
+      "task-list": "任务列表",
+      "code-block": "代码块",
+      "divider": "分割线",
+      "table": "表格",
+      "link": "链接",
+      "unlink": "移除链接"
+    }
   },
   "inbox": {
     "failed-to-load": "加载失败",
@@ -508,7 +533,16 @@
     "full-width": "全宽显示",
     "full-width-hint": "Memo 在列表和详情页中都使用窗口的全部宽度。",
     "include-comments": "包含评论",
-    "include-comments-hint": "在列表中同时显示评论和 Memo。"
+    "include-comments-hint": "在列表中同时显示评论和 Memo。",
+    "content-width": "展示宽度",
+    "content-width-adaptive": "自适应",
+    "content-width-narrow": "标准窄屏",
+    "content-width-full": "全宽",
+    "content-width-hint": "根据屏幕尺寸自适应调整展示区域宽度。",
+    "filename": "文件名",
+    "filename-placeholder": "文件名（可选）",
+    "rename-file": "重命名文件",
+    "move-to-folder": "移动到文件夹"
   },
   "message": {
     "archived-successfully": "归档成功",
@@ -691,7 +725,30 @@
       "theme-system-short": "系统",
       "theme-light": "浅色",
       "theme-dark": "深色",
-      "theme-paper": "纸张"
+      "theme-paper": "纸张",
+      "favicon": "网页图标 (Favicon)",
+      "favicon-description": "自定义浏览器标签页图标，支持链接、上传图片或内置图标。",
+      "favicon-preset-default": "默认",
+      "favicon-preset-notebook": "笔记本",
+      "favicon-preset-amber": "琥珀",
+      "favicon-preset-indigo": "靛蓝",
+      "favicon-preset-ink": "墨黑",
+      "favicon-too-large": "图标文件大小不能超过 256 KB。",
+      "favicon-read-failed": "读取图标文件失败。",
+      "background-title": "自定义背景",
+      "background-description": "选择内置简约背景或自定义图片，并调整模糊度与透明度。",
+      "bg-preset-none": "默认纯色",
+      "bg-preset-warm-paper": "暖纸微光",
+      "bg-preset-mist-blue": "晨雾蓝",
+      "bg-preset-sage-breeze": "青瓷竹韵",
+      "bg-preset-lavender-dusk": "暮色紫霞",
+      "bg-preset-dot-grid": "极简点阵",
+      "bg-preset-aurora-mesh": "极光渐变",
+      "bg-preset-custom": "自定义",
+      "bg-blur": "模糊度",
+      "bg-opacity": "透明度",
+      "background-too-large": "背景图片过大，无法保存在本地。",
+      "background-read-failed": "读取背景图片失败。"
     },
     "editor": {
       "label": "编辑器",
@@ -1571,5 +1628,23 @@
     "back": "后退 {{seconds}} 秒",
     "forward": "前进 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "sidebar": {
+    "collapse": "收起侧边栏",
+    "expand": "展开侧边栏"
+  },
+  "folder": {
+    "label": "文件夹",
+    "taxonomy-switch": "切换文件夹和标签",
+    "unfiled": "未归类",
+    "create": "新建文件夹",
+    "rename": "重命名文件夹",
+    "name-placeholder": "输入文件夹名称",
+    "create-success": "文件夹已创建",
+    "create-failed": "创建文件夹失败",
+    "rename-success": "文件夹已重命名",
+    "rename-failed": "重命名文件夹失败",
+    "delete-success": "文件夹已删除",
+    "delete-failed": "删除文件夹失败"
   }
 }

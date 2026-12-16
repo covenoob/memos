@@ -12,6 +12,8 @@ import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useMemoFilters, useMemoSorting } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoSuggestions } from "@/hooks/useMemoSuggestions";
+import { hasActiveBackground, useBackgroundPreferences } from "@/lib/background-preferences";
+import { cn } from "@/lib/utils";
 import { State } from "@/types/proto/api/common_pb";
 import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -47,9 +49,10 @@ const Home = () => {
     pinnedFirst: honorPinned,
     state: State.NORMAL,
   });
+  const hasBg = hasActiveBackground(useBackgroundPreferences());
 
   return (
-    <div ref={rootRef} className="w-full min-h-full bg-mu-canvas text-mu-text">
+    <div ref={rootRef} className={cn("w-full min-h-full text-mu-text", !hasBg && "bg-mu-canvas")}>
       <WelcomeGuideDialog
         open={welcomeGuide.open}
         onOpenChange={welcomeGuide.onOpenChange}

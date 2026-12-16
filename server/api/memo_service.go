@@ -4,6 +4,7 @@ import (
 	"context"
 	stderrors "errors"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/pkg/errors"
@@ -400,6 +401,27 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 			update.ClearSpace = false
 		}
 	}
+	if updatePaths["folder"] {
+		if request.Memo.Folder == nil || request.Memo.GetFolder() == "" {
+			update.ClearFolder = true
+		} else {
+			target, err := s.resolveFolderForMemoPlacement(ctx, request.Memo.GetFolder(), user)
+			if err != nil {
+				return nil, err
+			}
+			update.FolderID = &target.ID
+			update.ClearFolder = false
+		}
+	}
+	if updatePaths["filename"] {
+		trimmed := strings.TrimSpace(request.Memo.GetFilename())
+		if request.Memo.Filename == nil || trimmed == "" {
+			update.ClearFilename = true
+		} else {
+			update.Filename = &trimmed
+			update.ClearFilename = false
+		}
+	}
 
 	nextVisibility := memo.Visibility
 	if updatePaths["visibility"] {
@@ -433,7 +455,7 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 
 	for _, path := range request.UpdateMask.Paths {
 		switch path {
-		case "visibility", "space", "attachments", "relations":
+		case "visibility", "space", "folder", "filename", "attachments", "relations":
 			// Placement and audience are handled above, attachments and relations below.
 			continue
 		case "content":

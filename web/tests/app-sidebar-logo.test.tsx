@@ -234,7 +234,6 @@ describe("App sidebar logo", () => {
     // Signed in with no creator chosen, every collection view is Explore, and the title says so.
     const switcher = screen.getByRole("button", { name: "space.switch: common.explore" });
     const header = switcher.closest("[data-sidebar-header]");
-    const compose = screen.getByRole("button", { name: "editor.new-memo" });
     const primaryNavigation = screen.getByRole("navigation", { name: "common.primary-navigation" });
     const search = within(primaryNavigation).getByRole("button", { name: "common.search" });
 
@@ -247,8 +246,6 @@ describe("App sidebar logo", () => {
     expect(switcher.firstElementChild).not.toHaveClass("flex-1");
     expect(switcher.querySelector(".lucide-chevrons-up-down")).not.toBeNull();
     expect(switcher.querySelector(".lucide-chevron-down")).toBeNull();
-    expect(compose).toHaveClass("mu-button", "mu-button-neutral", "mu-button-icon", "mu-s-md");
-    expect(compose).not.toHaveClass("rounded-full");
     expect(header).not.toContainElement(search);
     expect(search).toHaveClass("ms-auto", "h-(--mu-row-height)", "px-[5px]");
     expect(search.querySelector(".lucide-search")).toHaveClass("mu-icon");
@@ -257,8 +254,6 @@ describe("App sidebar logo", () => {
     expect(sidebarState.setQuickFindOpen).toHaveBeenCalledWith(true);
     expect(sidebarState.setMobileOpen).toHaveBeenCalledWith(false);
 
-    fireEvent.click(compose);
-    expect(globalEditorState.openEditor).toHaveBeenCalledOnce();
     // The Calendar destination is a nav pill; the statistics calendar stays off this route.
     expect(within(primaryNavigation).getByRole("link", { name: "common.calendar" })).toHaveAttribute("href", "/calendar");
     expect(screen.queryByText("Calendar")).not.toBeInTheDocument();
@@ -738,7 +733,7 @@ describe("App sidebar logo", () => {
     expect(screen.queryByRole("button", { name: "editor.new-memo" })).not.toBeInTheDocument();
   });
 
-  it("exposes Compose in the mobile navigation drawer", () => {
+  it("exposes Search in the mobile navigation drawer", () => {
     sidebarState.mobileOpen = true;
     render(
       <MemoryRouter initialEntries={["/about"]}>
@@ -747,8 +742,7 @@ describe("App sidebar logo", () => {
     );
 
     expect(screen.getByRole("button", { name: "common.search" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "editor.new-memo" }));
-    expect(globalEditorState.openEditor).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "editor.new-memo" })).not.toBeInTheDocument();
   });
 
   it("keeps an accessible Close control in the mobile navigation drawer", () => {

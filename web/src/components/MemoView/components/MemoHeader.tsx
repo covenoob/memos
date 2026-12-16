@@ -1,12 +1,23 @@
 import { Badge, Button, buttonClasses, Popover, Tooltip } from "@usememos/ui";
-import { CircleAlertIcon, CloudOffIcon, CloudUploadIcon, PencilLineIcon, RotateCwIcon, SmilePlusIcon, Trash2Icon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  CloudOffIcon,
+  CloudUploadIcon,
+  FolderIcon,
+  PencilLineIcon,
+  RotateCwIcon,
+  SmilePlusIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import OutboxDiscardDialog from "@/components/OutboxDiscardDialog";
 import { useMemoSelection } from "@/components/PagedMemoList/MemoSelectionContext";
 import RelativeTime from "@/components/RelativeTime";
+import { useOptionalMemoFilterContext } from "@/contexts/MemoFilterContext";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import { useSpaceByName } from "@/contexts/SpaceContext";
+import { useFolders } from "@/hooks/useFolderQueries";
 import { useOutboxActions, useShowsAsWaiting } from "@/hooks/useOutbox";
 import { useReachability } from "@/hooks/useReachability";
 import i18n from "@/i18n";
@@ -61,6 +72,23 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
         : undefined,
   };
   const spaceMetadata = showSpace && memo.space ? <MemoSpaceBadge spaceName={memo.space} /> : null;
+  const { data: folders = [] } = useFolders(Boolean(memo.folder));
+  const filterContext = useOptionalMemoFilterContext();
+  const folderObj = memo.folder ? folders.find((f) => f.name === memo.folder) : undefined;
+  const folderMetadata = folderObj ? (
+    <button
+      type="button"
+      onClick={() => {
+        filterContext?.removeFilter((f) => f.factor === "folder");
+        filterContext?.addFilter({ factor: "folder", value: folderObj.name });
+      }}
+      className="mu-focus inline-flex items-center rounded-mu-sm"
+    >
+      <Badge tone="outline" icon={<FolderIcon />} className="min-w-0 max-w-36 shrink">
+        <span className="truncate">{folderObj.title}</span>
+      </Badge>
+    </button>
+  ) : null;
   const showsCreator = Boolean(showCreator && creator);
   const isNew = memo.name === newMemoName;
 
@@ -87,6 +115,7 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
             isCurrentPage={isMemoDetailPath(location.pathname, memo.name)}
           />
           {spaceMetadata}
+          {folderMetadata}
         </div>
         {pending ? <SyncMark item={pending} /> : isNew && <NewBadge />}
       </div>

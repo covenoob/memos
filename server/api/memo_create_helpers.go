@@ -55,6 +55,19 @@ func (s *APIService) prepareMemoCreate(ctx context.Context, user *store.User, in
 	if memo.Visibility == store.SpaceAudience && memo.SpaceID == nil {
 		return nil, status.Error(codes.InvalidArgument, "SPACE visibility requires a space")
 	}
+	if input.Folder != nil && input.GetFolder() != "" {
+		folder, err := s.resolveFolderForMemoPlacement(ctx, input.GetFolder(), user)
+		if err != nil {
+			return nil, err
+		}
+		memo.FolderID = &folder.ID
+	}
+	if input.Filename != nil {
+		trimmed := strings.TrimSpace(input.GetFilename())
+		if trimmed != "" {
+			memo.Filename = &trimmed
+		}
+	}
 	if input.CreateTime != nil && input.CreateTime.IsValid() {
 		memo.CreatedTs = input.CreateTime.AsTime().Unix()
 	}

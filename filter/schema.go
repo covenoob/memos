@@ -228,6 +228,32 @@ func NewSchema() Schema {
 			},
 			Nullable: true,
 		},
+		"folder": {
+			Name:   "folder",
+			Kind:   FieldKindScalar,
+			Type:   FieldTypeString,
+			Column: Column{Table: "memo_folder", Name: "uid"},
+			Expressions: map[DialectName]string{
+				DialectSQLite:   "CASE WHEN `memo`.`folder_id` IS NULL THEN NULL WHEN %[1]s IS NULL THEN '' ELSE ('folders/' || %[1]s) END",
+				DialectMySQL:    "CASE WHEN `memo`.`folder_id` IS NULL THEN NULL WHEN %[1]s IS NULL THEN '' ELSE CONCAT('folders/', %[1]s) END",
+				DialectPostgres: "CASE WHEN memo.folder_id IS NULL THEN NULL WHEN %[1]s IS NULL THEN '' ELSE ('folders/' || %[1]s) END",
+			},
+			AllowedComparisonOps: map[ComparisonOperator]bool{
+				CompareEq: true,
+			},
+			Nullable: true,
+		},
+		"filename": {
+			Name:   "filename",
+			Kind:   FieldKindScalar,
+			Type:   FieldTypeString,
+			Column: Column{Table: "memo", Name: "filename"},
+			AllowedComparisonOps: map[ComparisonOperator]bool{
+				CompareEq: true,
+			},
+			SupportsContains: true,
+			Nullable:         true,
+		},
 		// A comment's parent lives in memo_relation, so it is read with a
 		// correlated subquery rather than a join every memo query would need.
 		// The result is NULL for a top-level memo.
@@ -368,6 +394,8 @@ func NewSchema() Schema {
 		cel.Variable("visibility", cel.StringType),
 		// Dyn permits the explicit null comparison used for memos without a space.
 		cel.Variable("space", cel.DynType),
+		cel.Variable("folder", cel.DynType),
+		cel.Variable("filename", cel.StringType),
 		// Dyn for the same reason: `parent == null` selects top-level memos.
 		cel.Variable("parent", cel.DynType),
 		cel.Variable("has_task_list", cel.BoolType),

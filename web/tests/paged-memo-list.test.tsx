@@ -129,10 +129,10 @@ describe("<PagedMemoList>", () => {
     memoQuery.request = undefined;
   });
 
-  it.each([false, true])("keeps the single column at reading width unless Full width is on (%s)", (fullWidth) => {
+  it.each([false, true])("keeps the single column at adaptive width unless Full width is on (%s)", (fullWidth) => {
     view.fullWidth = fullWidth;
     const { container } = renderList();
-    expect(container.querySelector(".max-w-2xl") === null).toBe(fullWidth);
+    expect(container.querySelector(".max-w-4xl") === null).toBe(fullWidth);
   });
 
   it.each([1, 0] as const)("shows recoverable validation errors in layout %i instead of an empty state", (columns) => {

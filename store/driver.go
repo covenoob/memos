@@ -41,6 +41,12 @@ type Driver interface {
 	// only shape a page (Limit, Offset, ordering, ExcludeContent) are ignored.
 	ListMemoIDs(ctx context.Context, find *FindMemo) ([]int32, error)
 
+	// Folder model related methods.
+	CreateFolder(ctx context.Context, create *Folder) (*Folder, error)
+	ListFolders(ctx context.Context, find *FindFolder) ([]*Folder, error)
+	UpdateFolder(ctx context.Context, update *UpdateFolder) error
+	DeleteFolder(ctx context.Context, delete *DeleteFolder) error
+
 	// Memo embedding model related methods.
 	UpsertMemoEmbedding(ctx context.Context, upsert *MemoEmbedding) error
 	ListMemoEmbeddings(ctx context.Context, find *FindMemoEmbedding) ([]*MemoEmbedding, error)

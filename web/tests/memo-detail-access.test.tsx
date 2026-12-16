@@ -149,9 +149,9 @@ describe("memo detail access recovery", () => {
     state.getMemo.mockResolvedValue(create(MemoSchema, { name: "memos/restored", content: "Wide memo" }));
     renderDetail(client);
     const column = (await screen.findByText("Wide memo")).parentElement;
-    expect(column).toHaveClass("mx-auto", "w-full", "max-w-2xl");
+    expect(column).toHaveClass("mx-auto", "w-full", "max-w-4xl", "lg:max-w-5xl", "xl:max-w-6xl");
     act(() => updateDevicePreferences({ fullWidth: true }));
-    expect(column).not.toHaveClass("max-w-2xl");
+    expect(column).toHaveClass("max-w-none");
     localStorage.clear();
     client.clear();
   });

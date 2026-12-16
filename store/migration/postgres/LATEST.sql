@@ -63,11 +63,28 @@ CREATE TABLE memo (
   visibility TEXT NOT NULL DEFAULT 'PRIVATE',
   pinned BOOLEAN NOT NULL DEFAULT FALSE,
   payload JSONB NOT NULL DEFAULT '{}',
-  space_id INTEGER DEFAULT NULL
+  space_id INTEGER DEFAULT NULL,
+  folder_id INTEGER DEFAULT NULL,
+  filename TEXT DEFAULT NULL
 );
 
 CREATE INDEX idx_memo_space_id ON memo(space_id, row_status, created_ts DESC, id DESC);
 CREATE INDEX idx_memo_creator_id ON memo(creator_id);
+CREATE INDEX idx_memo_folder_id ON memo(folder_id);
+
+-- folder
+CREATE TABLE folder (
+  id SERIAL PRIMARY KEY,
+  uid TEXT NOT NULL UNIQUE,
+  creator_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_ts BIGINT NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW()),
+  updated_ts BIGINT NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW()),
+  UNIQUE(creator_id, name)
+);
+
+CREATE INDEX idx_folder_creator_id ON folder(creator_id, display_order, id);
 
 -- memo_relation
 CREATE TABLE memo_relation (

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import { attachmentKeys } from "@/hooks/useAttachmentQueries";
+import { folderKeys } from "@/hooks/useFolderQueries";
 import { memoDetailQueryOptions, useCreateMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
 import { userKeys, userUsageQueryOptions } from "@/hooks/useUserQueries";
 import { describeQuota, handleError } from "@/lib/error";
@@ -168,6 +169,7 @@ export function useMemoSave({
       if (result.moved) {
         toast.add({ title: t("memo.moved"), type: "success" });
       }
+      void queryClient.invalidateQueries({ queryKey: folderKeys.all });
 
       dispatch(actions.reset());
       if (!memoName && defaultVisibility) {

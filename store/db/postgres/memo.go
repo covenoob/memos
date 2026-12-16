@@ -33,7 +33,7 @@ func (d *DB) CreateMemo(ctx context.Context, create *store.Memo) (*store.Memo, e
 }
 
 func insertPostgresMemo(ctx context.Context, tx *sql.Tx, create *store.Memo) error {
-	fields := []string{"uid", "creator_id", "content", "visibility", "payload", "space_id"}
+	fields := []string{"uid", "creator_id", "content", "visibility", "payload", "space_id", "folder_id", "filename"}
 	payload := "{}"
 	if create.Payload != nil {
 		payloadBytes, err := protojson.Marshal(create.Payload)
@@ -42,7 +42,7 @@ func insertPostgresMemo(ctx context.Context, tx *sql.Tx, create *store.Memo) err
 		}
 		payload = string(payloadBytes)
 	}
-	args := []any{create.UID, create.CreatorID, create.Content, create.Visibility, payload, create.SpaceID}
+	args := []any{create.UID, create.CreatorID, create.Content, create.Visibility, payload, create.SpaceID, create.FolderID, create.Filename}
 
 	// Add custom timestamps if provided
 	if create.CreatedTs != 0 {
@@ -215,6 +215,9 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 		`memo.pinned AS pinned`,
 		`memo.payload AS payload`,
 		`memo.space_id AS space_id`,
+		`memo.folder_id AS folder_id`,
+		`memo_folder.uid AS folder_uid`,
+		`memo.filename AS filename`,
 		`(SELECT parent_memo.uid
 			FROM memo_relation AS parent_relation
 			JOIN memo AS parent_memo ON parent_memo.id = parent_relation.related_memo_id
@@ -229,6 +232,7 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 		FROM memo
 		LEFT JOIN "user" AS memo_creator ON memo.creator_id = memo_creator.id
 		LEFT JOIN space AS memo_space ON memo.space_id = memo_space.id
+		LEFT JOIN folder AS memo_folder ON memo.folder_id = memo_folder.id
 		WHERE ` + strings.Join(where, " AND ") + `
 		ORDER BY ` + strings.Join(orderBy, ", ")
 	if find.Limit != nil {
@@ -259,6 +263,9 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			&memo.Pinned,
 			&payloadBytes,
 			&memo.SpaceID,
+			&memo.FolderID,
+			&memo.FolderUID,
+			&memo.Filename,
 			&memo.ParentUID,
 		}
 		if !find.ExcludeContent {
@@ -316,6 +323,7 @@ func (d *DB) ListMemoIDs(ctx context.Context, find *store.FindMemo) ([]int32, er
 		FROM memo
 		LEFT JOIN "user" AS memo_creator ON memo.creator_id = memo_creator.id
 		LEFT JOIN space AS memo_space ON memo.space_id = memo_space.id
+		LEFT JOIN folder AS memo_folder ON memo.folder_id = memo_folder.id
 		WHERE ` + strings.Join(where, " AND ") + `
 		ORDER BY memo.id`
 	rows, err := d.db.QueryContext(ctx, query, args...)

@@ -69,9 +69,12 @@ type Memo struct {
 	Pinned     bool
 	Payload    *storepb.MemoPayload
 	SpaceID    *int32
+	FolderID   *int32
+	Filename   *string
 
 	// Composed fields
 	ParentUID *string
+	FolderUID *string
 }
 
 type FindMemo struct {
@@ -162,6 +165,10 @@ type UpdateMemo struct {
 	DerivedPayload *storepb.MemoPayload
 	SpaceID        *int32
 	ClearSpace     bool
+	FolderID       *int32
+	ClearFolder    bool
+	Filename       *string
+	ClearFilename  bool
 	// Policy is set by transport-facing memo mutations. Drivers revalidate it
 	// in the same transaction as the update; nil preserves trusted internal and
 	// migration callers.

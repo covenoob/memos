@@ -278,6 +278,13 @@ message Memo {
   // can read.
   int32 comment_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Optional. The folder in which the memo is placed.
+  // Format: folders/{folder}
+  optional string folder = 19 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The custom filename/title for the memo.
+  optional string filename = 20 [(google.api.field_behavior) = OPTIONAL];
+
   // Property holds properties computed from the memo content.
   message Property {
     // The text of the H1 heading when it is the first block of the content.
