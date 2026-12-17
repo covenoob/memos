@@ -77,14 +77,15 @@ CREATE TABLE folder (
   id SERIAL PRIMARY KEY,
   uid TEXT NOT NULL UNIQUE,
   creator_id INTEGER NOT NULL,
+  space_id INTEGER NOT NULL DEFAULT 0,
   name TEXT NOT NULL,
   display_order INTEGER NOT NULL DEFAULT 0,
   created_ts BIGINT NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW()),
   updated_ts BIGINT NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW()),
-  UNIQUE(creator_id, name)
+  UNIQUE(creator_id, space_id, name)
 );
 
-CREATE INDEX idx_folder_creator_id ON folder(creator_id, display_order, id);
+CREATE INDEX idx_folder_creator_id ON folder(creator_id, space_id, display_order, id);
 
 -- memo_relation
 CREATE TABLE memo_relation (

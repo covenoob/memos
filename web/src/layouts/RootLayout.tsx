@@ -96,7 +96,9 @@ const RootLayoutContent = () => {
       ref={shellRef}
       className={cn(
         "relative isolate w-full",
-        hasBg ? "bg-transparent" : "bg-mu-canvas",
+        hasBg
+          ? "bg-transparent"
+          : "bg-mu-canvas bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,color-mix(in_oklab,var(--mu-accent)_5%,transparent),transparent)]",
         fullBleed ? "h-dvh overflow-hidden" : "min-h-full",
       )}
       style={{ [SIDEBAR_WIDTH_VAR]: desktopCollapsed ? "0px" : `${sidebarWidth}px` } as CSSProperties}

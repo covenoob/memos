@@ -21,8 +21,8 @@ func isPostgresUniqueError(err error) bool {
 }
 
 func (d *DB) CreateFolder(ctx context.Context, create *store.Folder) (*store.Folder, error) {
-	stmt := "INSERT INTO folder (uid, creator_id, name, display_order) VALUES ($1, $2, $3, $4) RETURNING id, created_ts, updated_ts"
-	if err := d.db.QueryRowContext(ctx, stmt, create.UID, create.CreatorID, create.Name, create.DisplayOrder).Scan(&create.ID, &create.CreatedTs, &create.UpdatedTs); err != nil {
+	stmt := "INSERT INTO folder (uid, creator_id, space_id, name, display_order) VALUES ($1, $2, $3, $4, $5) RETURNING id, created_ts, updated_ts"
+	if err := d.db.QueryRowContext(ctx, stmt, create.UID, create.CreatorID, create.SpaceID, create.Name, create.DisplayOrder).Scan(&create.ID, &create.CreatedTs, &create.UpdatedTs); err != nil {
 		if isPostgresUniqueError(err) {
 			return nil, store.ErrFolderNameConflict
 		}
@@ -42,6 +42,9 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 	if find.CreatorID != nil {
 		where, args = append(where, fmt.Sprintf("f.creator_id = $%d", len(args)+1)), append(args, *find.CreatorID)
 	}
+	if find.SpaceID != nil {
+		where, args = append(where, fmt.Sprintf("f.space_id = $%d", len(args)+1)), append(args, *find.SpaceID)
+	}
 	if find.Name != nil {
 		where, args = append(where, fmt.Sprintf("f.name = $%d", len(args)+1)), append(args, *find.Name)
 	}
@@ -51,6 +54,7 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 			f.id,
 			f.uid,
 			f.creator_id,
+			f.space_id,
 			f.name,
 			f.display_order,
 			f.created_ts,
@@ -76,6 +80,7 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 			&folder.ID,
 			&folder.UID,
 			&folder.CreatorID,
+			&folder.SpaceID,
 			&folder.Name,
 			&folder.DisplayOrder,
 			&folder.CreatedTs,

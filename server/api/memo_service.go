@@ -405,7 +405,7 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 		if request.Memo.Folder == nil || request.Memo.GetFolder() == "" {
 			update.ClearFolder = true
 		} else {
-			target, err := s.resolveFolderForMemoPlacement(ctx, request.Memo.GetFolder(), user)
+			target, err := s.resolveFolderForMemoPlacement(ctx, request.Memo.GetFolder(), user, nextSpaceID)
 			if err != nil {
 				return nil, err
 			}

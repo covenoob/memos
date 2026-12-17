@@ -289,9 +289,9 @@ describe("App sidebar logo", () => {
         </MemoryRouter>,
       );
 
-      const brand = screen.getByRole("button", { name: "space.switch: common.memos" });
+      const brand = screen.getByRole("button", { name: "space.switch: common.home" });
       expect(brand).toHaveClass("h-7", "gap-1", "px-[7px]");
-      expect(within(brand).getByText("Memos logo")).toHaveAttribute("data-logo-size", "header");
+      expect(brand.parentElement?.querySelector("svg.lucide-house")).toHaveClass("size-5");
     },
   );
 
@@ -325,6 +325,7 @@ describe("App sidebar logo", () => {
     );
 
     expect(filteredStatsHook).toHaveBeenCalledWith(expect.objectContaining({ context: "archived", filter: "(parent == null)" }));
+    fireEvent.click(screen.getByRole("button", { name: "common.tags" }));
     expect(tagsSectionHook).toHaveBeenCalledWith(expect.objectContaining({ scope: "archived" }));
   });
 
@@ -350,7 +351,7 @@ describe("App sidebar logo", () => {
     // Nothing unread: the row carries no Inbox mark.
     expect(footer.queryByRole("link")).not.toBeInTheDocument();
     // The title's list holds places only.
-    fireEvent.click(screen.getByRole("button", { name: "space.switch: common.memos" }));
+    fireEvent.click(screen.getByRole("button", { name: "space.switch: common.home" }));
     expect(screen.queryByRole("button", { name: "User menu" })).not.toBeInTheDocument();
     fireEvent.click(footer.getByRole("button", { name: "setting.sso.account: Tess" }));
     expect(screen.getByRole("button", { name: "User menu" })).toBeInTheDocument();
@@ -437,7 +438,7 @@ describe("App sidebar logo", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toHaveTextContent("Memos logo");
+    expect(screen.getByRole("button", { name: "space.switch: common.home" })).toHaveTextContent("common.home");
     const primaryNavigation = screen.getByRole("navigation", { name: "common.primary-navigation" });
     expect(primaryNavigation).toHaveClass("h-(--mu-row-height)", "items-center", "gap-1", "px-3");
     expect(primaryNavigation).not.toHaveClass("flex-col");
@@ -526,12 +527,12 @@ describe("App sidebar logo", () => {
     fireEvent.click(documentationLink);
     expect(sidebarState.setMobileOpen).toHaveBeenCalledWith(false);
     expect(screen.getByRole("link", { name: "about.api-docs" })).toHaveAttribute("href", "https://usememos.com/docs/api");
-    expect(screen.getByRole("link", { name: "about.github-repository" })).toHaveAttribute("href", "https://github.com/usememos/memos");
+    expect(screen.getByRole("link", { name: "about.github-repository" })).toHaveAttribute("href", "https://github.com/covenoob/memos");
     expect(screen.queryByText("Calendar")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "common.statistics" })).not.toBeInTheDocument();
     expect(screen.queryByText("common.views")).not.toBeInTheDocument();
     expect(screen.queryByText("Tags")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "space.switch: common.home" })).toBeInTheDocument();
     const navigation = within(screen.getByRole("navigation", { name: "common.primary-navigation" }));
     expectDefaultNavPill(navigation.getByRole("link", { name: "common.timeline" }), "common.timeline");
     const attachments = navigation.getByRole("link", { name: "common.attachments" });
@@ -727,7 +728,7 @@ describe("App sidebar logo", () => {
     );
 
     expect(screen.getByRole("button", { name: "common.open-navigation" })).toHaveAttribute("data-mobile-navigation-trigger");
-    const mobileBrand = screen.getByRole("button", { name: "space.switch: common.memos" });
+    const mobileBrand = screen.getByRole("button", { name: "space.switch: common.home" });
     expect(mobileBrand).toHaveClass("h-9", "gap-1.5", "px-1");
     expect(screen.queryByRole("button", { name: "common.search" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "editor.new-memo" })).not.toBeInTheDocument();

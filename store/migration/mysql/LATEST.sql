@@ -77,14 +77,15 @@ CREATE TABLE `folder` (
   `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `uid` VARCHAR(256) NOT NULL UNIQUE,
   `creator_id` INT NOT NULL,
+  `space_id` INT NOT NULL DEFAULT 0,
   `name` VARCHAR(256) NOT NULL,
   `display_order` INT NOT NULL DEFAULT 0,
   `created_ts` BIGINT NOT NULL DEFAULT (UNIX_TIMESTAMP()),
   `updated_ts` BIGINT NOT NULL DEFAULT (UNIX_TIMESTAMP()),
-  UNIQUE(`creator_id`, `name`)
+  UNIQUE(`creator_id`, `space_id`, `name`)
 );
 
-CREATE INDEX `idx_folder_creator_id` ON `folder`(`creator_id`, `display_order`, `id`);
+CREATE INDEX `idx_folder_creator_id` ON `folder`(`creator_id`, `space_id`, `display_order`, `id`);
 
 -- memo_relation
 CREATE TABLE `memo_relation` (

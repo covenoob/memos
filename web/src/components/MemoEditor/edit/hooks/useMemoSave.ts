@@ -53,7 +53,7 @@ export function useMemoSave({
   discardDraft,
   onConfirm,
   onCancel,
-}: UseMemoSaveOptions): () => Promise<void> {
+}: UseMemoSaveOptions): () => Promise<boolean> {
   const t = useTranslate();
   const queryClient = useQueryClient();
   const { mutateAsync: createMemo } = useCreateMemo();
@@ -63,11 +63,11 @@ export function useMemoSave({
 
   return useCallback(async () => {
     const state = getState();
-    if (state.ui.isLoading.saving) return;
+    if (state.ui.isLoading.saving) return false;
     const { valid, reason, detail } = validationService.canSave(state);
     if (!valid) {
       showErrorToast(reason ? t(reason, detail ? { url: detail } : undefined) : t("editor.validation.cannot-save"));
-      return;
+      return false;
     }
 
     // A memo headed for the outbox is checked against the size limits now. The server would
@@ -82,7 +82,7 @@ export function useMemoSave({
       );
       if (refusal) {
         showErrorToast(describeQuota(refusal.metric, refusal.limit));
-        return;
+        return false;
       }
     }
 
@@ -162,7 +162,7 @@ export function useMemoSave({
       if (!result.hasChanges) {
         showErrorToast(t("editor.no-changes-detected"));
         onCancel?.();
-        return;
+        return false;
       }
 
       // A moved memo may leave the feed it was edited in; say where it went.
@@ -203,6 +203,7 @@ export function useMemoSave({
         markNewMemo((currentName) => (currentName === memoName ? null : currentName));
       }
       onConfirm?.(result.memoName);
+      return true;
     } catch (error) {
       keepUploadedFiles();
       if (uploaded.size > 0) {
@@ -213,19 +214,20 @@ export function useMemoSave({
       if (error instanceof DrawingSavedError) {
         dispatch(actions.setDrawingSaveError("editor.drawing.saved-needs-update"));
         showErrorToast(t("editor.drawing.saved-needs-update"));
-        return;
+        return false;
       }
       if (error instanceof DrawingNotSavedError) {
         dispatch(actions.setDrawingSaveError("editor.drawing.saved-without-drawing"));
         // The rest of the memo is saved; only the drawing waits for another save.
         console.error(error);
         showErrorToast(t("editor.drawing.saved-without-drawing"));
-        return;
+        return false;
       }
       handleError(error, showErrorToast, {
         context: "Failed to save memo",
         fallbackMessage: errorService.getErrorMessage(error),
       });
+      return false;
     } finally {
       dispatch(actions.setLoading("saving", false));
     }

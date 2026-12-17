@@ -21,9 +21,9 @@ func isSQLiteUniqueConstraintError(err error) bool {
 }
 
 func (d *DB) CreateFolder(ctx context.Context, create *store.Folder) (*store.Folder, error) {
-	fields := []string{"`uid`", "`creator_id`", "`name`", "`display_order`"}
-	placeholders := []string{"?", "?", "?", "?"}
-	args := []any{create.UID, create.CreatorID, create.Name, create.DisplayOrder}
+	fields := []string{"`uid`", "`creator_id`", "`space_id`", "`name`", "`display_order`"}
+	placeholders := []string{"?", "?", "?", "?", "?"}
+	args := []any{create.UID, create.CreatorID, create.SpaceID, create.Name, create.DisplayOrder}
 
 	stmt := "INSERT INTO `folder` (" + strings.Join(fields, ", ") + ") VALUES (" + strings.Join(placeholders, ", ") + ") RETURNING `id`, `created_ts`, `updated_ts`"
 	if err := d.db.QueryRowContext(ctx, stmt, args...).Scan(&create.ID, &create.CreatedTs, &create.UpdatedTs); err != nil {
@@ -46,6 +46,9 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 	if find.CreatorID != nil {
 		where, args = append(where, "`f`.`creator_id` = ?"), append(args, *find.CreatorID)
 	}
+	if find.SpaceID != nil {
+		where, args = append(where, "`f`.`space_id` = ?"), append(args, *find.SpaceID)
+	}
 	if find.Name != nil {
 		where, args = append(where, "`f`.`name` = ?"), append(args, *find.Name)
 	}
@@ -55,6 +58,7 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 			f.id,
 			f.uid,
 			f.creator_id,
+			f.space_id,
 			f.name,
 			f.display_order,
 			f.created_ts,
@@ -80,6 +84,7 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 			&folder.ID,
 			&folder.UID,
 			&folder.CreatorID,
+			&folder.SpaceID,
 			&folder.Name,
 			&folder.DisplayOrder,
 			&folder.CreatedTs,

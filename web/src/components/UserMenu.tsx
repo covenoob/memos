@@ -11,6 +11,7 @@ import {
   SettingsIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, matchPath, useLocation } from "react-router-dom";
 import { ScopePanelRowIcon } from "@/components/AppSidebar/SidebarRow";
 import { SCOPE_PANEL_ICON_CLASSES, SCOPE_PANEL_ROW_CLASSES, SCOPE_PANEL_STACK_CLASSES } from "@/components/AppSidebar/sidebar-layout";
@@ -23,6 +24,8 @@ import { useOutboxItems } from "@/hooks/useOutbox";
 import { useUnreadInbox } from "@/hooks/useUnreadInbox";
 import { useUpdateUserGeneralSetting } from "@/hooks/useUserQueries";
 import { locales } from "@/i18n";
+import { BACKGROUND_PREFERENCES_KEY } from "@/lib/background-preferences";
+import { CUSTOM_FAVICON_KEY } from "@/lib/branding";
 import { discardOutboxForUser, getOutboxItems, loadOutbox } from "@/lib/offline/outbox";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/router";
@@ -100,13 +103,19 @@ const UserPreferenceMenu = () => {
     }
   };
 
+  const { i18n } = useTranslation();
+  const isZh = i18n.language.toLowerCase().startsWith("zh");
+
   return (
     <section aria-label={t("setting.preference.label")} className={SCOPE_PANEL_STACK_CLASSES}>
       <PreferenceSubmenu
         icon={PaletteIcon}
         label={t("setting.preference.theme")}
         value={currentTheme}
-        options={THEME_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}
+        options={THEME_OPTIONS.map((option) => ({
+          value: option.value,
+          label: option.label ? (isZh ? option.label.zh : option.label.en) : option.labelKey ? t(option.labelKey) : option.value,
+        }))}
         onChange={handleThemeChange}
       />
       <PreferenceSubmenu
@@ -196,7 +205,14 @@ const UserMenu = ({ onClose }: { onClose: () => void }) => {
     }
     await logout();
     try {
-      const keysToPreserve = ["memos-theme", "memos-locale", "memos-view-setting", "tag-view-as-tree"];
+      const keysToPreserve = [
+        "memos-theme",
+        "memos-locale",
+        "memos-view-setting",
+        "tag-view-as-tree",
+        CUSTOM_FAVICON_KEY,
+        BACKGROUND_PREFERENCES_KEY,
+      ];
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);

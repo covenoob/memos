@@ -134,7 +134,7 @@ describe("useMemoSave", () => {
     const onConfirm = vi.fn();
     const discardDraft = vi.fn();
     const { result } = renderHook(() => useMemoSave({ discardDraft, onConfirm }), { wrapper });
-    let pending!: Promise<void>;
+    let pending!: Promise<boolean>;
     act(() => {
       pending = result.current();
     });

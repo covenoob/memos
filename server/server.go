@@ -106,6 +106,7 @@ func NewServer(ctx context.Context, profile *profile.Profile, store *store.Store
 	fileServerService.MemoExporter = apiService
 	fileServerService.RateLimiter = apiService.RateLimiter
 	fileServerService.RegisterRoutes(mux, apiHandler)
+	mux.HandleFunc("GET /api/v1/bing-wallpaper", handleBingWallpaper)
 	// Preserve unclean-path routing without ServeMux's automatic redirects.
 	fallback := frontendService.Handler(apiHandler)
 	router := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

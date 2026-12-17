@@ -159,7 +159,7 @@ describe("the draft of an edit", () => {
         ReturnType<typeof memoService.save>
       >);
       const memo = memoOf();
-      let save!: () => Promise<void>;
+      let save!: () => Promise<boolean>;
       const SavingProbe = () => {
         const { discardDraft } = useAutoSave(KEY, true, editDraftBaseOf(memo));
         save = useMemoSave({ memoName: memo.name, discardDraft });

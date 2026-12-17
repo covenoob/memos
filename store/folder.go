@@ -15,6 +15,7 @@ type Folder struct {
 	ID           int32
 	UID          string
 	CreatorID    int32
+	SpaceID      int32
 	Name         string
 	DisplayOrder int32
 	CreatedTs    int64
@@ -29,6 +30,7 @@ type FindFolder struct {
 	ID        *int32
 	UID       *string
 	CreatorID *int32
+	SpaceID   *int32
 	Name      *string
 }
 

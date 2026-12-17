@@ -5,17 +5,18 @@ import type { Translations } from "@/utils/i18n";
 // ============================================================================
 
 /** The saved preference: the account setting `theme` and localStorage keep these values. */
-const VALID_THEMES = ["system", "default", "default-dark", "paper"] as const;
+const VALID_THEMES = ["system", "default", "default-dark", "paper", "slate", "sage", "midnight", "nord"] as const;
 
 export type Theme = (typeof VALID_THEMES)[number];
 export type ResolvedTheme = Exclude<Theme, "system">;
 
-/** The `data-theme` value on <html>: `light` and `dark` are @usememos/ui's themes, `paper` is memos' own. */
-export type Appearance = "light" | "dark" | "paper";
+/** The `data-theme` value on <html>: `light` and `dark` are @usememos/ui's themes, others are memos' own. */
+export type Appearance = "light" | "dark" | "paper" | "slate" | "sage" | "midnight" | "nord";
 
 export interface ThemeOption {
   value: string;
-  labelKey: Translations;
+  labelKey?: Translations;
+  label?: { zh: string; en: string };
 }
 
 const STORAGE_KEY = "memos-theme";
@@ -24,6 +25,10 @@ const APPEARANCES: Record<ResolvedTheme, Appearance> = {
   default: "light",
   "default-dark": "dark",
   paper: "paper",
+  slate: "slate",
+  sage: "sage",
+  midnight: "midnight",
+  nord: "nord",
 };
 
 /** Each theme's canvas, for the browser chrome on phones; the values in index.html match. */
@@ -31,6 +36,10 @@ const THEME_COLORS: Record<Appearance, string> = {
   light: "#faf9f5",
   dark: "#0f0f0f",
   paper: "#f5ede4",
+  slate: "#f2f5fa",
+  sage: "#f1f5f2",
+  midnight: "#0b101b",
+  nord: "#242933",
 };
 
 export const THEME_OPTIONS: ThemeOption[] = [
@@ -38,6 +47,10 @@ export const THEME_OPTIONS: ThemeOption[] = [
   { value: "default", labelKey: "setting.preference.theme-light" },
   { value: "default-dark", labelKey: "setting.preference.theme-dark" },
   { value: "paper", labelKey: "setting.preference.theme-paper" },
+  { value: "slate", label: { zh: "晨雾蓝", en: "Mist Slate" } },
+  { value: "sage", label: { zh: "松烟绿", en: "Sage Mist" } },
+  { value: "midnight", label: { zh: "极夜蓝", en: "Midnight" } },
+  { value: "nord", label: { zh: "北欧灰", en: "Nord" } },
 ];
 
 // ============================================================================
@@ -75,7 +88,10 @@ export const resolveTheme = (theme: string): ResolvedTheme => {
 /** The `data-theme` value a resolved theme selects. */
 const toAppearance = (theme: ResolvedTheme): Appearance => APPEARANCES[theme];
 
-export const isDarkTheme = (theme: ResolvedTheme): boolean => toAppearance(theme) === "dark";
+export const isDarkTheme = (theme: ResolvedTheme): boolean => {
+  const appearance = toAppearance(theme);
+  return appearance === "dark" || appearance === "midnight" || appearance === "nord";
+};
 
 // ============================================================================
 // LocalStorage Helpers

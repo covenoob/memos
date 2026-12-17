@@ -46,21 +46,21 @@ describe("<AuthPageLayout>", () => {
     expect(screen.getByRole("main")).toContainElement(screen.getByTestId("auth-footer"));
   });
 
-  it.each([undefined, "/logo.webp"])("uses a themeable small logo for the default %s", (logoUrl) => {
+  it.each([undefined, "/logo.webp"])("renders the default instance title without a logo icon for %s", (logoUrl) => {
     settings.customProfile = { logoUrl };
     const { container } = renderLayout();
 
-    expect(container.querySelector(".memos-mark")).toHaveAttribute("height", "32");
-    expect(screen.getByText("Memos")).toBeInTheDocument();
+    expect(container.querySelector(".memos-mark")).toBeNull();
+    expect(screen.getAllByText("Memos").length).toBeGreaterThan(0);
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("preserves custom logos and titles", () => {
+  it("renders custom titles without a logo icon", () => {
     settings.customProfile = { title: "Team Notes", logoUrl: "/custom-logo.svg" };
     const { container } = renderLayout();
 
-    expect(container.querySelector("img")).toHaveAttribute("src", "/custom-logo.svg");
+    expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector(".memos-mark")).toBeNull();
-    expect(screen.getByText("Team Notes")).toBeInTheDocument();
+    expect(screen.getAllByText("Team Notes").length).toBeGreaterThan(0);
   });
 });

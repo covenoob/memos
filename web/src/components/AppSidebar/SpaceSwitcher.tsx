@@ -4,7 +4,6 @@ import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CreateSpaceDialog from "@/components/CreateSpaceDialog";
 import IdentityLabel from "@/components/IdentityLabel";
-import MemosLogo from "@/components/MemosLogo";
 import SpaceIcon from "@/components/SpaceIcon";
 import UserAvatar from "@/components/UserAvatar";
 import { useSpaceContext } from "@/contexts/SpaceContext";
@@ -12,7 +11,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { useUser } from "@/hooks/useUserQueries";
 import { extractSpaceUidFromName } from "@/lib/space-display";
 import { cn } from "@/lib/utils";
-import { getPlaceSwitchPath, getSpaceSwitchPath, resolveCollectionRoute } from "@/router/routes";
+import { getPlaceSwitchPath, getSpaceSwitchPath, ROUTES, resolveCollectionRoute } from "@/router/routes";
 import type { Space_Icon } from "@/types/proto/api/space_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { ScopePanelRowIcon } from "./SidebarRow";
@@ -111,14 +110,17 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const contextLabel = creatorUsername ? `${creatorLabel}${selectedSpaceName ? ` / ${spaceLabel}` : ""}` : spaceLabel;
   // Home is the user's own memos outside every Space, in any collection view.
   const atHome = Boolean(creatorUsername && creatorUsername === currentUser?.username && !selectedSpaceName);
-  // Pages outside the collections (Settings, Inbox, a memo) are in no place, so nothing is marked there.
   const atExplore = resolveCollectionRoute(location.pathname).isCollection && !creatorUsername && !selectedSpaceName;
-  // A signed-in user's Explore is one of their places and is named like Home. The brand stays where
-  // there is no place to name: for guests, whose only collection is the instance itself, and on
-  // pages outside the collections.
-  const placeLabel = atHome ? t("common.home") : currentUser && atExplore ? t("common.explore") : undefined;
-  const showBrand = !placeLabel && !creatorUsername && !selectedSpaceName;
-  const triggerLabel = showBrand ? t("common.memos") : (placeLabel ?? contextLabel);
+  const showExplore = Boolean(currentUser && atExplore);
+  // Show Home instead of the Memos wordmark on non-collection pages (Settings, MemoDetail, etc.).
+  const placeLabel = atHome
+    ? t("common.home")
+    : showExplore
+      ? t("common.explore")
+      : !creatorUsername && !selectedSpaceName
+        ? t("common.home")
+        : undefined;
+  const triggerLabel = placeLabel ?? contextLabel;
   const close = () => setOpen(false);
   // A Space the user is viewing without being a member of still has its row.
   const spaceRows = [
@@ -143,22 +145,34 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
     if (width) setMenuWidth(width);
   };
 
+  const showHomeLink = Boolean(placeLabel && !showExplore);
+
   return (
     <>
       <Popover.Root open={open} onOpenChange={handleOpenChange}>
-        <Popover.Trigger
-          ref={triggerRef}
-          aria-label={`${t("space.switch")}: ${triggerLabel}`}
-          title={triggerLabel}
-          className={cn(
-            "memos-brand-trigger text-start transition-colors hover:bg-mu-hover/65 border border-transparent mu-focus focus-visible:border-mu-focus",
-            sidebarSurfaceVariants({ role: size === "header" ? "headerBrand" : "mobileBrand" }),
-            className,
+        <div className={cn("flex min-w-0 items-center gap-0.5", className)}>
+          {showHomeLink && (
+            <Link
+              to={ROUTES.HOME}
+              aria-label={t("common.home")}
+              title={t("common.home")}
+              className={cn(
+                "mu-focus flex shrink-0 items-center justify-center rounded-mu-md border border-transparent text-mu-text transition-colors hover:bg-mu-hover/65 focus-visible:border-mu-focus",
+                size === "header" ? "size-7" : "size-9",
+              )}
+            >
+              <PlaceGlyph symbol={HouseIcon} />
+            </Link>
           )}
-        >
-          {showBrand ? (
-            <MemosLogo size={size} />
-          ) : (
+          <Popover.Trigger
+            ref={triggerRef}
+            aria-label={`${t("space.switch")}: ${triggerLabel}`}
+            title={triggerLabel}
+            className={cn(
+              "memos-brand-trigger text-start transition-colors hover:bg-mu-hover/65 border border-transparent mu-focus focus-visible:border-mu-focus",
+              sidebarSurfaceVariants({ role: size === "header" ? "headerBrand" : "mobileBrand" }),
+            )}
+          >
             <IdentityLabel
               // In the sidebar the mark is a row's 20px slot and the name follows 4px on, so the title
               // starts on the label rail of the rows below it.
@@ -166,8 +180,8 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
               size={size === "header" ? "sm" : "md"}
               label={placeLabel ?? (creatorUsername && selectedSpaceName ? spaceLabel : contextLabel)}
               mark={
-                placeLabel ? (
-                  <PlaceGlyph symbol={atHome ? HouseIcon : CompassIcon} />
+                showHomeLink ? undefined : placeLabel ? (
+                  <PlaceGlyph symbol={CompassIcon} />
                 ) : creatorUsername && selectedSpaceName ? (
                   // With a Space selected, the creator recedes to its avatar (its name stays in the tooltip)
                   // so the Space title keeps the width.
@@ -193,12 +207,12 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
                 )
               }
             />
-          )}
-          <ChevronsUpDownIcon
-            aria-hidden="true"
-            className={cn(size === "header" ? "mu-icon-xs" : "mu-icon-sm", "shrink-0 text-mu-text-secondary/70")}
-          />
-        </Popover.Trigger>
+            <ChevronsUpDownIcon
+              aria-hidden="true"
+              className={cn(size === "header" ? "mu-icon-xs" : "mu-icon-sm", "shrink-0 text-mu-text-secondary/70")}
+            />
+          </Popover.Trigger>
+        </div>
         {/* One plain list at the sidebar's 28px row height. It has no scroll area of its own: a long
             list of Spaces grows the panel, and only a short window scrolls the whole of it. */}
         <Popover.Popup

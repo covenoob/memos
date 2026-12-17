@@ -12,6 +12,7 @@ import { useDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useFolders } from "@/hooks/useFolderQueries";
 import { useSourceMode } from "@/hooks/useSourceMode";
 import { getContentWidthClass } from "@/lib/device-preferences";
+import { getReachability } from "@/lib/offline/reachability";
 import { extractSpaceUidFromName } from "@/lib/space-display";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -129,12 +130,18 @@ export const EditSession: React.FC<EditSessionProps> = ({
 
   const { isInitialized } = useMemoInit({ editorRef, draftKey, autoFocus, mode: editorMode });
   const isComment = Boolean(parentMemoName || memo?.parent);
-  const { data: folders = [] } = useFolders(Boolean(currentUser && !isComment));
+  const { data: folders = [] } = useFolders(Boolean(currentUser && !isComment), editorSpace);
   const filterContext = useOptionalMemoFilterContext();
   const folderValue = useEditorSelector((s) => s.metadata.folder ?? "");
   const filenameValue = useEditorSelector((s) => s.metadata.filename ?? "");
   const [isEditingFilename, setIsEditingFilename] = useState(false);
   const activeFolderFilter = filterContext?.filters.find((f) => f.factor === "folder")?.value;
+  useEffect(() => {
+    if (!folderValue) return;
+    if (folders.length > 0 && !folders.some((folder) => folder.name === folderValue)) {
+      dispatch(actions.setMetadata({ folder: undefined }));
+    }
+  }, [folderValue, folders, actions, dispatch]);
   useEffect(() => {
     if (memo || isComment) return;
     if (getState().content.trim() !== "") return;
@@ -375,6 +382,27 @@ export const EditSession: React.FC<EditSessionProps> = ({
     onConfirm,
     onCancel: onCancel ? handleCancel : undefined,
   });
+
+  // Save and submit on Cmd/Ctrl+S while in fullscreen compose mode.
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.altKey || event.shiftKey) return;
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void handleSave().then((saved) => {
+          if (saved) {
+            toast.add({
+              title: getReachability() === "unreachable" ? t("offline.on-device") : t("editor.saved"),
+              type: "success",
+            });
+          }
+        });
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [isFullscreen, handleSave, t]);
 
   const footer = (
     <>

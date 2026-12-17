@@ -9,19 +9,20 @@ const fallbackQueryClient = new QueryClient();
 
 export const folderKeys = {
   all: ["folders"] as const,
-  list: () => [...folderKeys.all, "list"] as const,
-  memos: (folderName: string) => [...folderKeys.all, "memos", folderName] as const,
+  list: (spaceName?: string) => [...folderKeys.all, "list", spaceName ?? ""] as const,
+  memos: (folderName: string, spaceName?: string) => [...folderKeys.all, "memos", folderName, spaceName ?? ""] as const,
 };
 
-export function useFolderMemos(folderName: string | null) {
+export function useFolderMemos(folderName: string | null, spaceName?: string) {
   const queryClient = useContext(QueryClientContext) ?? fallbackQueryClient;
   return useQuery(
     {
-      queryKey: folderKeys.memos(folderName ?? ""),
+      queryKey: folderKeys.memos(folderName ?? "", spaceName),
       queryFn: async () => {
         if (!folderName) return [];
+        const spaceFilter = spaceName ? `space == ${JSON.stringify(spaceName)}` : "space == null";
         const { memos } = await memoServiceClient.listMemos({
-          filter: `folder == ${JSON.stringify(folderName)}`,
+          filter: `folder == ${JSON.stringify(folderName)} && ${spaceFilter}`,
           state: State.NORMAL,
           pageSize: 100,
         });
@@ -34,13 +35,13 @@ export function useFolderMemos(folderName: string | null) {
   );
 }
 
-export function useFolders(enabled = true) {
+export function useFolders(enabled = true, spaceName?: string) {
   const queryClient = useContext(QueryClientContext) ?? fallbackQueryClient;
   return useQuery(
     {
-      queryKey: folderKeys.list(),
+      queryKey: folderKeys.list(spaceName),
       queryFn: async () => {
-        const { folders } = await folderServiceClient.listFolders({});
+        const { folders } = await folderServiceClient.listFolders({ space: spaceName ?? "" });
         return folders;
       },
       enabled,
@@ -50,12 +51,12 @@ export function useFolders(enabled = true) {
   );
 }
 
-export function useCreateFolder() {
+export function useCreateFolder(spaceName?: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (title: string) => {
       return folderServiceClient.createFolder({
-        folder: create(FolderSchema, { title }),
+        folder: create(FolderSchema, { title, space: spaceName ?? "" }),
       });
     },
     onSuccess: () => {

@@ -1,0 +1,135 @@
+/*
+ * Additional built-in themes on @usememos/ui's 29 color tokens.
+ */
+
+[data-theme="slate"] {
+  color-scheme: light;
+  --mu-canvas: #f2f5fa;
+  --mu-surface: #ffffff;
+  --mu-well: #e6ecf5;
+  --mu-hover: #ebf0f7;
+  --mu-selected: #dce4f2;
+  --mu-key: #ffffff;
+  --mu-key-hover: #f6f8fc;
+  --mu-edge: #cbd5e1;
+  --mu-control-edge: #64748b;
+  --mu-line: #e2e8f0;
+  --mu-overlay: rgba(15, 23, 42, 0.32);
+  --mu-text: #0f172a;
+  --mu-text-secondary: #475569;
+  --mu-text-disabled: var(--mu-text-secondary);
+  --mu-primary: #1e293b;
+  --mu-primary-hover: #334155;
+  --mu-on-primary: #ffffff;
+  --mu-accent: oklch(0.52 0.16 255);
+  --mu-selection: rgba(59, 130, 246, 0.18);
+  --mu-success: oklch(0.5 0.14 150);
+  --mu-success-soft: #dcfce7;
+  --mu-warning: oklch(0.48 0.12 70);
+  --mu-warning-soft: #fef3c7;
+  --mu-danger: oklch(0.52 0.19 27);
+  --mu-danger-key: oklch(0.52 0.19 27);
+  --mu-danger-soft: #fee2e2;
+  --mu-on-danger: #ffffff;
+  --mu-focus: var(--mu-accent);
+  --mu-focus-edge: var(--mu-text);
+}
+
+[data-theme="sage"] {
+  color-scheme: light;
+  --mu-canvas: #f1f5f2;
+  --mu-surface: #fafdfb;
+  --mu-well: #e2ebe5;
+  --mu-hover: #e9f0eb;
+  --mu-selected: #d6e4db;
+  --mu-key: #ffffff;
+  --mu-key-hover: #f4f8f5;
+  --mu-edge: #c4d4c9;
+  --mu-control-edge: #5a7263;
+  --mu-line: #dce6df;
+  --mu-overlay: rgba(20, 35, 26, 0.32);
+  --mu-text: #15241b;
+  --mu-text-secondary: #465d4f;
+  --mu-text-disabled: var(--mu-text-secondary);
+  --mu-primary: #1f3a2c;
+  --mu-primary-hover: #2d513e;
+  --mu-on-primary: #fafdfb;
+  --mu-accent: oklch(0.48 0.12 155);
+  --mu-selection: rgba(34, 139, 87, 0.18);
+  --mu-success: oklch(0.48 0.13 150);
+  --mu-success-soft: #dcfce7;
+  --mu-warning: oklch(0.48 0.11 70);
+  --mu-warning-soft: #fef3c7;
+  --mu-danger: oklch(0.51 0.19 27);
+  --mu-danger-key: oklch(0.51 0.19 27);
+  --mu-danger-soft: #fee2e2;
+  --mu-on-danger: #ffffff;
+  --mu-focus: var(--mu-primary);
+  --mu-focus-edge: var(--mu-text);
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --mu-canvas: #0b101b;
+  --mu-surface: #121826;
+  --mu-well: #1b2436;
+  --mu-hover: #1e293b;
+  --mu-selected: #283548;
+  --mu-key: #1e293b;
+  --mu-key-hover: #283548;
+  --mu-edge: #2b384e;
+  --mu-control-edge: #64748b;
+  --mu-line: #1f2a3d;
+  --mu-overlay: rgba(4, 8, 16, 0.65);
+  --mu-text: #e8eef9;
+  --mu-text-secondary: #9fb0c7;
+  --mu-text-disabled: #7d8fa8;
+  --mu-primary: #e2e8f0;
+  --mu-primary-hover: #ffffff;
+  --mu-on-primary: #0b101b;
+  --mu-accent: oklch(0.75 0.14 250);
+  --mu-selection: rgba(96, 165, 250, 0.28);
+  --mu-success: oklch(0.78 0.14 150);
+  --mu-success-soft: #132a1e;
+  --mu-warning: oklch(0.8 0.13 75);
+  --mu-warning-soft: #2b2112;
+  --mu-danger: oklch(0.72 0.16 25);
+  --mu-danger-key: oklch(0.55 0.17 25);
+  --mu-danger-soft: #2d1619;
+  --mu-on-danger: #ffffff;
+  --mu-focus: var(--mu-accent);
+  --mu-focus-edge: var(--mu-edge);
+}
+
+[data-theme="nord"] {
+  color-scheme: dark;
+  --mu-canvas: #242933;
+  --mu-surface: #2e3440;
+  --mu-well: #3b4252;
+  --mu-hover: #3b4252;
+  --mu-selected: #434c5e;
+  --mu-key: #3b4252;
+  --mu-key-hover: #434c5e;
+  --mu-edge: #4c566a;
+  --mu-control-edge: #7b88a1;
+  --mu-line: #3b4252;
+  --mu-overlay: rgba(20, 24, 31, 0.6);
+  --mu-text: #eceff4;
+  --mu-text-secondary: #b8c2d1;
+  --mu-text-disabled: #8f9bb0;
+  --mu-primary: #e5e9f0;
+  --mu-primary-hover: #eceff4;
+  --mu-on-primary: #242933;
+  --mu-accent: oklch(0.78 0.1 215);
+  --mu-selection: rgba(136, 192, 208, 0.28);
+  --mu-success: oklch(0.78 0.12 140);
+  --mu-success-soft: #25332b;
+  --mu-warning: oklch(0.82 0.11 80);
+  --mu-warning-soft: #362e21;
+  --mu-danger: oklch(0.72 0.14 20);
+  --mu-danger-key: oklch(0.58 0.15 20);
+  --mu-danger-soft: #3a2326;
+  --mu-on-danger: #ffffff;
+  --mu-focus: var(--mu-accent);
+  --mu-focus-edge: var(--mu-edge);
+}

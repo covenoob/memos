@@ -32,7 +32,7 @@ func extractFolderUID(name string) (string, error) {
 	return uid, nil
 }
 
-func convertFolderFromStore(folder *store.Folder, creatorUsername string) *apipb.Folder {
+func convertFolderFromStore(folder *store.Folder, creatorUsername string, spaceName string) *apipb.Folder {
 	return &apipb.Folder{
 		Name:         buildFolderName(folder.UID),
 		Creator:      BuildUserName(creatorUsername),
@@ -41,10 +41,23 @@ func convertFolderFromStore(folder *store.Folder, creatorUsername string) *apipb
 		MemoCount:    folder.MemoCount,
 		CreateTime:   timestamppb.New(time.Unix(folder.CreatedTs, 0)),
 		UpdateTime:   timestamppb.New(time.Unix(folder.UpdatedTs, 0)),
+		Space:        spaceName,
 	}
 }
 
-func (s *APIService) resolveFolderForMemoPlacement(ctx context.Context, folderName string, user *store.User) (*store.Folder, error) {
+func (s *APIService) resolveFolderSpace(ctx context.Context, spaceName string, user *store.User) (int32, string, error) {
+	trimmed := strings.TrimSpace(spaceName)
+	if trimmed == "" {
+		return 0, "", nil
+	}
+	space, err := s.resolveSpaceForMemoPlacement(ctx, trimmed, user)
+	if err != nil {
+		return 0, "", err
+	}
+	return space.ID, "spaces/" + space.UID, nil
+}
+
+func (s *APIService) resolveFolderForMemoPlacement(ctx context.Context, folderName string, user *store.User, spaceID *int32) (*store.Folder, error) {
 	uid, err := extractFolderUID(folderName)
 	if err != nil {
 		return nil, err
@@ -59,11 +72,18 @@ func (s *APIService) resolveFolderForMemoPlacement(ctx context.Context, folderNa
 	if folder.CreatorID != user.ID {
 		return nil, status.Error(codes.PermissionDenied, "permission denied to place memo in this folder")
 	}
+	targetSpaceID := int32(0)
+	if spaceID != nil {
+		targetSpaceID = *spaceID
+	}
+	if folder.SpaceID != targetSpaceID {
+		return nil, status.Error(codes.InvalidArgument, "folder does not belong to the target space")
+	}
 	return folder, nil
 }
 
-// ListFolders returns all single-level folders belonging to the authenticated user.
-func (s *APIService) ListFolders(ctx context.Context, _ *apipb.ListFoldersRequest) (*apipb.ListFoldersResponse, error) {
+// ListFolders returns all single-level folders belonging to the authenticated user in Home or a Space.
+func (s *APIService) ListFolders(ctx context.Context, request *apipb.ListFoldersRequest) (*apipb.ListFoldersResponse, error) {
 	user, err := s.fetchCurrentUser(ctx)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to get user")
@@ -71,8 +91,12 @@ func (s *APIService) ListFolders(ctx context.Context, _ *apipb.ListFoldersReques
 	if user == nil {
 		return nil, status.Errorf(codes.Unauthenticated, "user not authenticated")
 	}
+	spaceID, spaceName, err := s.resolveFolderSpace(ctx, request.GetSpace(), user)
+	if err != nil {
+		return nil, err
+	}
 
-	folders, err := s.Store.ListFolders(ctx, &store.FindFolder{CreatorID: &user.ID})
+	folders, err := s.Store.ListFolders(ctx, &store.FindFolder{CreatorID: &user.ID, SpaceID: &spaceID})
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list folders: %v", err)
 	}
@@ -81,12 +105,12 @@ func (s *APIService) ListFolders(ctx context.Context, _ *apipb.ListFoldersReques
 		Folders: make([]*apipb.Folder, 0, len(folders)),
 	}
 	for _, folder := range folders {
-		response.Folders = append(response.Folders, convertFolderFromStore(folder, user.Username))
+		response.Folders = append(response.Folders, convertFolderFromStore(folder, user.Username, spaceName))
 	}
 	return response, nil
 }
 
-// CreateFolder creates a new folder for the authenticated user.
+// CreateFolder creates a new folder for the authenticated user in Home or a Space.
 func (s *APIService) CreateFolder(ctx context.Context, request *apipb.CreateFolderRequest) (*apipb.Folder, error) {
 	user, err := s.fetchCurrentUser(ctx)
 	if err != nil {
@@ -102,9 +126,14 @@ func (s *APIService) CreateFolder(ctx context.Context, request *apipb.CreateFold
 	if title == "" {
 		return nil, status.Error(codes.InvalidArgument, "folder title is required")
 	}
+	spaceID, spaceName, err := s.resolveFolderSpace(ctx, request.Folder.GetSpace(), user)
+	if err != nil {
+		return nil, err
+	}
 
 	created, err := s.Store.CreateFolder(ctx, &store.Folder{
 		CreatorID:    user.ID,
+		SpaceID:      spaceID,
 		Name:         title,
 		DisplayOrder: request.Folder.DisplayOrder,
 	})
@@ -114,7 +143,7 @@ func (s *APIService) CreateFolder(ctx context.Context, request *apipb.CreateFold
 		}
 		return nil, status.Errorf(codes.Internal, "failed to create folder: %v", err)
 	}
-	return convertFolderFromStore(created, user.Username), nil
+	return convertFolderFromStore(created, user.Username, spaceName), nil
 }
 
 // UpdateFolder renames or reorders a folder owned by the authenticated user.
@@ -180,7 +209,17 @@ func (s *APIService) UpdateFolder(ctx context.Context, request *apipb.UpdateFold
 	if err != nil || updated == nil {
 		return nil, status.Errorf(codes.Internal, "failed to reload folder")
 	}
-	return convertFolderFromStore(updated, user.Username), nil
+	spaceName := ""
+	if updated.SpaceID > 0 {
+		space, err := s.Store.GetSpace(ctx, &store.FindSpace{ID: &updated.SpaceID})
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "failed to load space for folder")
+		}
+		if space != nil {
+			spaceName = "spaces/" + space.UID
+		}
+	}
+	return convertFolderFromStore(updated, user.Username, spaceName), nil
 }
 
 // DeleteFolder deletes a folder owned by the authenticated user and unfiles its memos.

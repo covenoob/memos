@@ -11,13 +11,15 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
+import { useSpaceContext } from "@/contexts/SpaceContext";
 import { useCreateFolder, useDeleteFolder, useFolderMemos, useFolders, useUpdateFolder } from "@/hooks/useFolderQueries";
 import { handleError } from "@/lib/error";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/router/routes";
 import type { Folder } from "@/types/proto/api/folder_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { SIDEBAR_ROW_CLASSES, SidebarRowIconSlot, sidebarRowStateAttributes, sidebarRowStateClasses } from "./SidebarRow";
@@ -29,9 +31,9 @@ interface FoldersSectionProps {
   onSelect?: () => void;
 }
 
-function FolderFileList({ folderName, onSelect }: { folderName: string; onSelect?: () => void }) {
+function FolderFileList({ folderName, spaceName, onSelect }: { folderName: string; spaceName?: string; onSelect?: () => void }) {
   const { pathname } = useLocation();
-  const { data: memos = [] } = useFolderMemos(folderName);
+  const { data: memos = [] } = useFolderMemos(folderName, spaceName);
   if (memos.length === 0) return null;
 
   return (
@@ -61,18 +63,35 @@ function FolderFileList({ folderName, onSelect }: { folderName: string; onSelect
 export default function FoldersSection({ onSelect }: FoldersSectionProps) {
   const t = useTranslate();
   const { filters, addFilter, removeFilter } = useMemoFilterContext();
-  const { data: folders = [] } = useFolders();
-  const createFolder = useCreateFolder();
+  const { selectedSpaceName } = useSpaceContext();
+  const { data: folders = [] } = useFolders(true, selectedSpaceName);
+  const createFolder = useCreateFolder(selectedSpaceName);
   const updateFolder = useUpdateFolder();
   const deleteFolder = useDeleteFolder();
 
+  const { pathname } = useLocation();
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+  const autoSelectScopeRef = useRef<string | null>(null);
 
   const activeFolderValue = filters.find((f) => f.factor === "folder")?.value;
+  const scopeKey = selectedSpaceName ? `space:${selectedSpaceName}` : pathname === ROUTES.HOME ? "home" : null;
+
+  // Default-select the first folder when entering Home or a Space without an active folder filter.
+  useEffect(() => {
+    if (!scopeKey) {
+      autoSelectScopeRef.current = null;
+      return;
+    }
+    if (autoSelectScopeRef.current === scopeKey || activeFolderValue || folders.length === 0) return;
+    const firstFolder = folders[0].name;
+    autoSelectScopeRef.current = scopeKey;
+    addFilter({ factor: "folder", value: firstFolder });
+    setExpandedFolders((prev) => ({ ...prev, [firstFolder]: true }));
+  }, [scopeKey, activeFolderValue, folders, addFilter]);
 
   const selectFolderFilter = (value?: string) => {
     removeFilter((f) => f.factor === "folder");
@@ -230,7 +249,7 @@ export default function FoldersSection({ onSelect }: FoldersSectionProps) {
                   </Menu.Root>
                 </div>
               </div>
-              {isExpanded && <FolderFileList folderName={folder.name} onSelect={onSelect} />}
+              {isExpanded && <FolderFileList folderName={folder.name} spaceName={selectedSpaceName} onSelect={onSelect} />}
             </div>
           );
         })}

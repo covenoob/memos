@@ -40,7 +40,9 @@ type Folder struct {
 	// Output only. Creation time.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// Output only. Last update time.
-	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// Optional. Space resource name that owns this folder (empty for Home).
+	Space         string `protobuf:"bytes,8,opt,name=space,proto3" json:"space,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -124,8 +126,17 @@ func (x *Folder) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Folder) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
+}
+
 type ListFoldersRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Space resource name to filter folders (empty for Home).
+	Space         string `protobuf:"bytes,1,opt,name=space,proto3" json:"space,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -158,6 +169,13 @@ func (x *ListFoldersRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ListFoldersRequest.ProtoReflect.Descriptor instead.
 func (*ListFoldersRequest) Descriptor() ([]byte, []int) {
 	return file_api_folder_service_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListFoldersRequest) GetSpace() string {
+	if x != nil {
+		return x.Space
+	}
+	return ""
 }
 
 type ListFoldersResponse struct {
@@ -348,7 +366,7 @@ var File_api_folder_service_proto protoreflect.FileDescriptor
 
 const file_api_folder_service_proto_rawDesc = "" +
 	"\n" +
-	"\x18api/folder_service.proto\x12\tmemos.api\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfa\x02\n" +
+	"\x18api/folder_service.proto\x12\tmemos.api\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa9\x03\n" +
 	"\x06Folder\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x120\n" +
 	"\acreator\x18\x02 \x01(\tB\x16\xe0A\x03\xfaA\x10\n" +
@@ -360,9 +378,13 @@ const file_api_folder_service_proto_rawDesc = "" +
 	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
 	"createTime\x12@\n" +
 	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime:8\xeaA5\n" +
-	"\x10memos.api/Folder\x12\x10folders/{folder}*\afolders2\x06folder\"\x14\n" +
-	"\x12ListFoldersRequest\"B\n" +
+	"updateTime\x12-\n" +
+	"\x05space\x18\b \x01(\tB\x17\xe0A\x01\xfaA\x11\n" +
+	"\x0fmemos.api/SpaceR\x05space:8\xeaA5\n" +
+	"\x10memos.api/Folder\x12\x10folders/{folder}*\afolders2\x06folder\"C\n" +
+	"\x12ListFoldersRequest\x12-\n" +
+	"\x05space\x18\x01 \x01(\tB\x17\xe0A\x01\xfaA\x11\n" +
+	"\x0fmemos.api/SpaceR\x05space\"B\n" +
 	"\x13ListFoldersResponse\x12+\n" +
 	"\afolders\x18\x01 \x03(\v2\x11.memos.api.FolderR\afolders\"E\n" +
 	"\x13CreateFolderRequest\x12.\n" +

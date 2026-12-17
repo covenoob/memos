@@ -96,7 +96,7 @@ describe("SpaceSwitcher", () => {
     const trigger = screen.getByRole("button", { name: "space.switch: common.home" });
     expect(trigger).toHaveAttribute("title", "common.home");
     // The title's mark is a bare 20px glyph, like the wordmark's bird: no tile behind it.
-    const glyph = trigger.querySelector("svg.lucide-house") as SVGElement;
+    const glyph = trigger.parentElement?.querySelector("svg.lucide-house") as SVGElement;
     expect(glyph).toHaveClass("size-5");
     expect(glyph.parentElement?.className).not.toMatch(/\bbg-/);
     openSwitcher();
@@ -175,7 +175,7 @@ describe("SpaceSwitcher", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     openSwitcher();
     expect(screen.getByRole("link", { name: "common.explore" })).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("link", { name: "common.home" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "space.switch" })).getByRole("link", { name: "common.home" }));
     expect(router.state.location.pathname).toBe("/");
     expect(router.state.location.search).toBe("");
     expect(state.setMobileOpen).not.toHaveBeenCalled();
@@ -185,13 +185,16 @@ describe("SpaceSwitcher", () => {
     const router = renderAt("/calendar/2026/09?filter=tag%3Awork");
     openSwitcher();
     expect(screen.getByRole("link", { name: "common.explore" })).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("link", { name: "common.home" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "space.switch" })).getByRole("link", { name: "common.home" }));
     expect(router.state.location.pathname).toBe("/calendar/2026/09");
     expect(new URLSearchParams(router.state.location.search).get("creator")).toBe("steven");
     expect(new URLSearchParams(router.state.location.search).get("filter")).toBe("tag:work");
 
     openSwitcher();
-    expect(screen.getByRole("link", { name: "common.home" })).toHaveAttribute("aria-current", "page");
+    expect(within(screen.getByRole("navigation", { name: "space.switch" })).getByRole("link", { name: "common.home" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     fireEvent.click(screen.getByRole("link", { name: "common.explore" }));
     expect(new URLSearchParams(router.state.location.search).get("creator")).toBeNull();
     expect(new URLSearchParams(router.state.location.search).get("filter")).toBe("tag:work");
@@ -257,18 +260,21 @@ describe("SpaceSwitcher", () => {
     renderAt("/calendar/2026/09?creator=steven");
     expect(screen.getByRole("button", { name: "space.switch: common.home" })).toBeInTheDocument();
     openSwitcher();
-    expect(screen.getByRole("link", { name: "common.home" })).toHaveAttribute("aria-current", "page");
+    expect(within(screen.getByRole("navigation", { name: "space.switch" })).getByRole("link", { name: "common.home" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(screen.getByRole("button", { name: "space.create" })).toBeInTheDocument();
   });
 
-  it.each(["/setting", "/inbox", "/memos/123"])("marks no place on a page outside the collections: %s", (path) => {
+  it.each(["/setting", "/inbox", "/memos/123"])("shows Home instead of brand on a page outside the collections: %s", (path) => {
     renderAt(path);
-    // No place to name there either, so the title stays the brand.
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "space.switch: common.home" })).toBeInTheDocument();
     openSwitcher();
-    expect(screen.getByRole("link", { name: "common.home" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "common.explore" })).toHaveAttribute("href", "/explore");
-    for (const link of within(screen.getByRole("navigation", { name: "space.switch" })).getAllByRole("link")) {
+    const places = within(screen.getByRole("navigation", { name: "space.switch" }));
+    expect(places.getByRole("link", { name: "common.home" })).toHaveAttribute("href", "/");
+    expect(places.getByRole("link", { name: "common.explore" })).toHaveAttribute("href", "/explore");
+    for (const link of places.getAllByRole("link")) {
       expect(link).not.toHaveAttribute("aria-current");
     }
   });
@@ -293,11 +299,10 @@ describe("SpaceSwitcher", () => {
     expect(trigger.querySelector("svg.lucide-compass")).toHaveClass("size-5");
   });
 
-  it("gives guests on Explore their one place, under the instance's own name", () => {
+  it("shows Home in the switcher for guests on Explore", () => {
     state.currentUser = undefined;
     renderAt("/explore");
-    // A guest has nowhere else to be, so the title is the brand, not a place.
-    expect(screen.getByRole("button", { name: "space.switch: common.memos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "space.switch: common.home" })).toBeInTheDocument();
     openSwitcher();
     const links = within(screen.getByRole("navigation", { name: "space.switch" })).getAllByRole("link");
     expect(links).toHaveLength(1);

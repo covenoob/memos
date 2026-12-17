@@ -28,8 +28,8 @@ func (d *DB) CreateFolder(ctx context.Context, create *store.Folder) (*store.Fol
 	if create.UpdatedTs == 0 {
 		create.UpdatedTs = now
 	}
-	stmt := "INSERT INTO `folder` (`uid`, `creator_id`, `name`, `display_order`, `created_ts`, `updated_ts`) VALUES (?, ?, ?, ?, ?, ?)"
-	res, err := d.db.ExecContext(ctx, stmt, create.UID, create.CreatorID, create.Name, create.DisplayOrder, create.CreatedTs, create.UpdatedTs)
+	stmt := "INSERT INTO `folder` (`uid`, `creator_id`, `space_id`, `name`, `display_order`, `created_ts`, `updated_ts`) VALUES (?, ?, ?, ?, ?, ?, ?)"
+	res, err := d.db.ExecContext(ctx, stmt, create.UID, create.CreatorID, create.SpaceID, create.Name, create.DisplayOrder, create.CreatedTs, create.UpdatedTs)
 	if err != nil {
 		if isMySQLDuplicateError(err) {
 			return nil, store.ErrFolderNameConflict
@@ -55,6 +55,9 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 	if find.CreatorID != nil {
 		where, args = append(where, "`f`.`creator_id` = ?"), append(args, *find.CreatorID)
 	}
+	if find.SpaceID != nil {
+		where, args = append(where, "`f`.`space_id` = ?"), append(args, *find.SpaceID)
+	}
 	if find.Name != nil {
 		where, args = append(where, "`f`.`name` = ?"), append(args, *find.Name)
 	}
@@ -64,6 +67,7 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 			f.id,
 			f.uid,
 			f.creator_id,
+			f.space_id,
 			f.name,
 			f.display_order,
 			f.created_ts,
@@ -89,6 +93,7 @@ func (d *DB) ListFolders(ctx context.Context, find *store.FindFolder) ([]*store.
 			&folder.ID,
 			&folder.UID,
 			&folder.CreatorID,
+			&folder.SpaceID,
 			&folder.Name,
 			&folder.DisplayOrder,
 			&folder.CreatedTs,

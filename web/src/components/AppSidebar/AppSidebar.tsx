@@ -85,9 +85,9 @@ const CollectionSidebarContent = ({
   const tagStateScope = isUserLevelCollection ? context : `${creatorUsername ?? "all"}${selectedSpaceName ? `:${selectedSpaceName}` : ""}`;
   const [taxonomyMode, setTaxonomyMode] = useState<"folders" | "tags">(() => {
     try {
-      return localStorage.getItem("memos-sidebar-taxonomy-mode") === "folders" ? "folders" : "tags";
+      return localStorage.getItem("memos-sidebar-taxonomy-mode") === "tags" ? "tags" : "folders";
     } catch {
-      return "tags";
+      return "folders";
     }
   });
 

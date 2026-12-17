@@ -56,7 +56,7 @@ func (s *APIService) prepareMemoCreate(ctx context.Context, user *store.User, in
 		return nil, status.Error(codes.InvalidArgument, "SPACE visibility requires a space")
 	}
 	if input.Folder != nil && input.GetFolder() != "" {
-		folder, err := s.resolveFolderForMemoPlacement(ctx, input.GetFolder(), user)
+		folder, err := s.resolveFolderForMemoPlacement(ctx, input.GetFolder(), user, memo.SpaceID)
 		if err != nil {
 			return nil, err
 		}

@@ -3348,6 +3348,12 @@ paths:
                 - FolderService
             description: ListFolders returns folders belonging to the authenticated user.
             operationId: FolderService_ListFolders
+            parameters:
+                - name: space
+                  in: query
+                  description: Optional. Space resource name to filter folders (empty for Home).
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -3993,6 +3999,9 @@ components:
                     type: string
                     description: Output only. Last update time.
                     format: date-time
+                space:
+                    type: string
+                    description: Optional. Space resource name that owns this folder (empty for Home).
         GeneralSetting_CustomProfile:
             type: object
             properties:

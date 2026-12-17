@@ -75,9 +75,21 @@ message Folder {
 
   // Output only. Last update time.
   google.protobuf.Timestamp update_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Optional. Space resource name that owns this folder (empty for Home).
+  string space = 8 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "memos.api/Space"}
+  ];
 }
 
-message ListFoldersRequest {}
+message ListFoldersRequest {
+  // Optional. Space resource name to filter folders (empty for Home).
+  string space = 1 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "memos.api/Space"}
+  ];
+}
 
 message ListFoldersResponse {
   repeated Folder folders = 1;
