@@ -6,6 +6,7 @@ import CreateSpaceDialog from "@/components/CreateSpaceDialog";
 import IdentityLabel from "@/components/IdentityLabel";
 import SpaceIcon from "@/components/SpaceIcon";
 import UserAvatar from "@/components/UserAvatar";
+import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useUser } from "@/hooks/useUserQueries";
@@ -96,6 +97,10 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const currentUser = useCurrentUser();
   const { spaces, duplicateSpaceTitles, selectedSpace, selectedSpaceName, creatorUsername, isLoadingSpaces, isSpacesError, selectSpace } =
     useSpaceContext();
+  const { memoDetail } = useAppSidebar();
+  const detailSpaceName = memoDetail?.memo.space || resolveCollectionRoute(memoDetail?.from ?? "").spaceName || undefined;
+  const activeSpaceName = selectedSpaceName || detailSpaceName;
+  const activeSpace = selectedSpace ?? spaces.find((space) => space.name === activeSpaceName);
   const { data: otherCreator } = useUser(`users/${creatorUsername ?? ""}`, {
     enabled: Boolean(creatorUsername && creatorUsername !== currentUser?.username),
   });
@@ -106,18 +111,19 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const selectedCreator = creatorUsername ? (creatorUsername === currentUser?.username ? currentUser : otherCreator) : undefined;
   const creatorLabel = selectedCreator?.displayName || selectedCreator?.username || creatorUsername;
   const isOtherCreator = Boolean(creatorUsername && creatorUsername !== currentUser?.username);
-  const spaceLabel = selectedSpace?.title || (selectedSpaceName ? extractSpaceUidFromName(selectedSpaceName) : "");
-  const contextLabel = creatorUsername ? `${creatorLabel}${selectedSpaceName ? ` / ${spaceLabel}` : ""}` : spaceLabel;
+  const spaceLabel = activeSpace?.title || (activeSpaceName ? extractSpaceUidFromName(activeSpaceName) : "");
+  const contextLabel = creatorUsername ? `${creatorLabel}${activeSpaceName ? ` / ${spaceLabel}` : ""}` : spaceLabel;
   // Home is the user's own memos outside every Space, in any collection view.
-  const atHome = Boolean(creatorUsername && creatorUsername === currentUser?.username && !selectedSpaceName);
-  const atExplore = resolveCollectionRoute(location.pathname).isCollection && !creatorUsername && !selectedSpaceName;
+  const fromExplore = resolveCollectionRoute(memoDetail?.from ?? "").pathname === ROUTES.EXPLORE && !activeSpaceName;
+  const atHome = Boolean(creatorUsername && creatorUsername === currentUser?.username && !activeSpaceName);
+  const atExplore = (resolveCollectionRoute(location.pathname).isCollection && !creatorUsername && !activeSpaceName) || fromExplore;
   const showExplore = Boolean(currentUser && atExplore);
   // Show Home instead of the Memos wordmark on non-collection pages (Settings, MemoDetail, etc.).
   const placeLabel = atHome
     ? t("common.home")
     : showExplore
       ? t("common.explore")
-      : !creatorUsername && !selectedSpaceName
+      : !creatorUsername && !activeSpaceName
         ? t("common.home")
         : undefined;
   const triggerLabel = placeLabel ?? contextLabel;
@@ -178,11 +184,11 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
               // starts on the label rail of the rows below it.
               className={cn(size === "header" && "gap-1")}
               size={size === "header" ? "sm" : "md"}
-              label={placeLabel ?? (creatorUsername && selectedSpaceName ? spaceLabel : contextLabel)}
+              label={placeLabel ?? (creatorUsername && activeSpaceName ? spaceLabel : contextLabel)}
               mark={
                 showHomeLink ? undefined : placeLabel ? (
                   <PlaceGlyph symbol={CompassIcon} />
-                ) : creatorUsername && selectedSpaceName ? (
+                ) : creatorUsername && activeSpaceName ? (
                   // With a Space selected, the creator recedes to its avatar (its name stays in the tooltip)
                   // so the Space title keeps the width.
                   <span className="flex shrink-0 items-center gap-1">
@@ -198,12 +204,12 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
                     >
                       <path d="M8 3 2 17" />
                     </svg>
-                    <PlaceGlyph icon={selectedSpace?.icon} />
+                    <PlaceGlyph icon={activeSpace?.icon} />
                   </span>
                 ) : creatorUsername ? (
                   <CreatorAvatar avatarUrl={selectedCreator?.avatarUrl} name={creatorLabel} size={size} />
                 ) : (
-                  <PlaceGlyph icon={selectedSpace?.icon} />
+                  <PlaceGlyph icon={activeSpace?.icon} />
                 )
               }
             />

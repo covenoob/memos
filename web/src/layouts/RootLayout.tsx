@@ -12,6 +12,7 @@ import AppSidebar, {
   useSidebarWidth,
 } from "@/components/AppSidebar";
 import { BackgroundLayer } from "@/components/BackgroundLayer";
+import { MarkdownDropOverlay } from "@/components/MarkdownDropOverlay";
 import { AppSidebarProvider, useAppSidebar } from "@/contexts/AppSidebarContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
@@ -104,6 +105,7 @@ const RootLayoutContent = () => {
       style={{ [SIDEBAR_WIDTH_VAR]: desktopCollapsed ? "0px" : `${sidebarWidth}px` } as CSSProperties}
     >
       <BackgroundLayer />
+      <MarkdownDropOverlay />
       <GlobalMemoEditorProvider container={shellRef}>
         {md && !desktopCollapsed && (
           <div
