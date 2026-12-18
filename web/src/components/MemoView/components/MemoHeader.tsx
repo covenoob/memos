@@ -72,7 +72,7 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
         : undefined,
   };
   const spaceMetadata = showSpace && memo.space ? <MemoSpaceBadge spaceName={memo.space} /> : null;
-  const { data: folders = [] } = useFolders(Boolean(memo.folder));
+  const { data: folders = [] } = useFolders(Boolean(memo.folder), memo.space || undefined);
   const filterContext = useOptionalMemoFilterContext();
   const folderObj = memo.folder ? folders.find((f) => f.name === memo.folder) : undefined;
   const folderMetadata = folderObj ? (

@@ -27,6 +27,7 @@ import { useFolders } from "@/hooks/useFolderQueries";
 import { useMemoViews } from "@/hooks/useUserQueries";
 import { getMemoViewId, isMemoCollectionRoute } from "@/lib/memo-views";
 import { cn } from "@/lib/utils";
+import { resolveCollectionRoute } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
 
 const DATE_FILTER_FORMAT = "MMM D, YYYY";
@@ -173,7 +174,11 @@ const MemoFilters = ({ className }: { className?: string }) => {
   const location = useLocation();
   const currentUser = useCurrentUser();
   const { filters, memoView, removeFilter, setMemoView } = useMemoFilterContext();
-  const { data: folders = [] } = useFolders(filters.some((f) => f.factor === "folder"));
+  const spaceName = resolveCollectionRoute(location.pathname).spaceName;
+  const { data: folders = [] } = useFolders(
+    filters.some((f) => f.factor === "folder"),
+    spaceName,
+  );
   const { setQuickFindOpen } = useAppSidebar();
   // A remembered view only narrows the collection routes; elsewhere it is dormant and must not be echoed.
   const viewApplies = memoView !== undefined && isMemoCollectionRoute(location.pathname);

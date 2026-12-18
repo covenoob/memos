@@ -52,7 +52,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
   const { memo, parentPage, readonly } = props;
   const t = useTranslate();
   const queryClient = useContext(QueryClientContext);
-  const { data: folders = [] } = useFolders(Boolean(queryClient && !readonly && !memo.parent));
+  const { data: folders = [] } = useFolders(Boolean(queryClient && !readonly && !memo.parent), memo.space || undefined);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [filenameDraft, setFilenameDraft] = useState("");
   const [isUpdatingFileMeta, setIsUpdatingFileMeta] = useState(false);

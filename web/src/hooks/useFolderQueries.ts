@@ -13,6 +13,9 @@ export const folderKeys = {
   memos: (folderName: string, spaceName?: string) => [...folderKeys.all, "memos", folderName, spaceName ?? ""] as const,
 };
 
+export const ALL_FOLDER_FILTER = "__all__";
+export const UNFILED_FOLDER_FILTER = "__unfiled__";
+
 export function useFolderMemos(folderName: string | null, spaceName?: string) {
   const queryClient = useContext(QueryClientContext) ?? fallbackQueryClient;
   return useQuery(
@@ -21,8 +24,14 @@ export function useFolderMemos(folderName: string | null, spaceName?: string) {
       queryFn: async () => {
         if (!folderName) return [];
         const spaceFilter = spaceName ? `space == ${JSON.stringify(spaceName)}` : "space == null";
+        const filter =
+          folderName === ALL_FOLDER_FILTER
+            ? spaceFilter
+            : folderName === UNFILED_FOLDER_FILTER
+              ? `folder == null && ${spaceFilter}`
+              : `folder == ${JSON.stringify(folderName)} && ${spaceFilter}`;
         const { memos } = await memoServiceClient.listMemos({
-          filter: `folder == ${JSON.stringify(folderName)} && ${spaceFilter}`,
+          filter,
           state: State.NORMAL,
           pageSize: 100,
         });
