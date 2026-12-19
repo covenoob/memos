@@ -183,7 +183,8 @@
     "unknown-error": "Nezināma kļūda",
     "error-occurred": "Radās kļūda",
     "upload": "Upload",
-    "rename": "Rename"
+    "rename": "Rename",
+    "export": "Export"
   },
   "locale-picker": {
     "search-language": "Meklēt valodu",
@@ -589,7 +590,9 @@
     "filename": "Filename",
     "filename-placeholder": "Filename (optional)",
     "rename-file": "Rename file",
-    "move-to-folder": "Move to folder"
+    "move-to-folder": "Move to folder",
+    "export-markdown": "Export as Markdown",
+    "export-pdf": "Export as PDF"
   },
   "message": {
     "archived-successfully": "Arhivēts",

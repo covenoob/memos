@@ -14,6 +14,8 @@ const handlers = vi.hoisted(() => ({
   handleToggleMemoStatusClick: vi.fn(),
   handleCopyLink: vi.fn(),
   handleCopyContent: vi.fn(),
+  handleExportMarkdown: vi.fn(),
+  handleExportPdf: vi.fn(),
   handleCheckAllTaskListItemsClick: vi.fn(),
   handleUncheckAllTaskListItemsClick: vi.fn(),
   handleDeleteMemoClick: vi.fn(),
@@ -65,7 +67,15 @@ describe("MemoActionMenu", () => {
 
   it("groups an owner's memo actions by what they do to the card and puts Delete last, with no Move entry", async () => {
     await openMenu(memoOf({ space: "spaces/work" }));
-    expect(menuItemLabels()).toEqual(["common.edit", "common.pin", "common.archive", "common.open", "common.copy", "common.delete"]);
+    expect(menuItemLabels()).toEqual([
+      "common.edit",
+      "common.pin",
+      "common.archive",
+      "common.open",
+      "common.copy",
+      "common.export",
+      "common.delete",
+    ]);
     const separators = screen.getAllByRole("separator");
     expect(separators[separators.length - 1].nextElementSibling).toBe(screen.getByRole("menuitem", { name: "common.delete" }));
   });
@@ -99,7 +109,7 @@ describe("MemoActionMenu", () => {
   it("hides Open on the memo's own page", async () => {
     handlers.isInMemoDetailPage = true;
     await openMenu(memoOf());
-    expect(menuItemLabels()).toEqual(["common.edit", "common.pin", "common.archive", "common.copy", "common.delete"]);
+    expect(menuItemLabels()).toEqual(["common.edit", "common.pin", "common.archive", "common.copy", "common.export", "common.delete"]);
   });
 
   it.each([
@@ -122,6 +132,16 @@ describe("MemoActionMenu", () => {
     expect(handlers[handler]).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["memo.export-markdown", "handleExportMarkdown"],
+    ["memo.export-pdf", "handleExportPdf"],
+  ] as const)("runs %s from the Export submenu", async (label, handler) => {
+    await openMenu(memoOf());
+    fireEvent.click(screen.getByRole("menuitem", { name: "common.export" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: label }));
+    expect(handlers[handler]).toHaveBeenCalledOnce();
+  });
+
   it("offers only Restore and Delete on an archived memo", async () => {
     render(
       <MemoryRouter>
@@ -133,9 +153,9 @@ describe("MemoActionMenu", () => {
     expect(menuItemLabels()).toEqual(["common.restore", "common.delete"]);
   });
 
-  it("gives a viewer Open and Copy only", async () => {
+  it("gives a viewer Open, Copy and Export", async () => {
     await openMenu(memoOf(), { readonly: true });
-    expect(menuItemLabels()).toEqual(["common.open", "common.copy"]);
+    expect(menuItemLabels()).toEqual(["common.open", "common.copy", "common.export"]);
   });
 
   it("opens the card's own actions on secondary click and returns focus to the card on Escape", async () => {
@@ -160,7 +180,7 @@ describe("MemoActionMenu", () => {
     fireEvent.pointerDown(body, { pointerType: "mouse", button: 2 });
     expect(fireEvent.contextMenu(body, { button: 2, clientX: 90, clientY: 120 })).toBe(false);
     const menu = await screen.findByRole("menu");
-    expect(menuItemLabels()).toEqual(["common.open", "common.copy"]);
+    expect(menuItemLabels()).toEqual(["common.open", "common.copy", "common.export"]);
     fireEvent.keyDown(menu, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     expect(cardRef.current).toHaveFocus();

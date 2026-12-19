@@ -1,4 +1,4 @@
-import { Skeleton } from "@usememos/ui";
+import { Skeleton, Tooltip } from "@usememos/ui";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,6 +11,7 @@ import UserAvatar from "@/components/UserAvatar";
 import { useResolvedUser, useResolvedUsersByNames } from "@/contexts/MentionResolutionContext";
 import type { MemoTimeBasis } from "@/contexts/ViewContext";
 import { formatDayLabel } from "@/lib/calendar-utils";
+import { type ChineseHoliday, formatLunarDate } from "@/lib/chinese-calendar";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
 import { CalendarLink } from "./CalendarLink";
@@ -95,6 +96,7 @@ export interface CalendarDayCellProps {
   timeBasis: MemoTimeBasis;
   /** Several creators share the grid, so each row leads with its author's avatar. */
   showAuthor: boolean;
+  holiday?: ChineseHoliday;
   tabIndex: number;
   isLastColumn: boolean;
   isLastRow: boolean;
@@ -204,11 +206,25 @@ const DayMark = ({
  * to the foreground under the pointer.
  */
 export const CalendarDayCell = memo(
-  ({ day, summary, maxCount, layout, pending, timeBasis, showAuthor, tabIndex, isLastColumn, isLastRow, corner }: CalendarDayCellProps) => {
+  ({
+    day,
+    summary,
+    maxCount,
+    layout,
+    pending,
+    timeBasis,
+    showAuthor,
+    holiday,
+    tabIndex,
+    isLastColumn,
+    isLastRow,
+    corner,
+  }: CalendarDayCellProps) => {
     const t = useTranslate();
     const { i18n } = useTranslation();
     // Read aloud as a date, not as the ISO key the grid navigates by.
     const dateLabel = useMemo(() => formatDayLabel(day.date, i18n.language), [day.date, i18n.language]);
+    const lunarLabel = useMemo(() => formatLunarDate(day.date), [day.date]);
     const [failedImages, setFailedImages] = useState<string[]>([]);
     const count = summary ? summary.memos.length : day.count;
     const level = getActivityLevel(count, maxCount);
@@ -234,7 +250,7 @@ export const CalendarDayCell = memo(
     const showSkeleton = pending && !summary && day.isCurrentMonth && day.count > 0;
     const numeral = <span className={cn("mu-caption tabular-nums", getNumeralClass(day, count))}>{day.label}</span>;
 
-    return (
+    const dayLink = (
       <CalendarLink
         to={buildCalendarPath(getMonthOfDate(day.date), day.date)}
         data-calendar-date={day.date}
@@ -256,8 +272,9 @@ export const CalendarDayCell = memo(
         )}
       >
         {/* The date starts on the text axis like every line below it. */}
-        <span className="flex h-6 shrink-0 items-center">
+        <span className="flex h-6 shrink-0 items-center gap-1">
           {day.isSelected && day.isToday ? <span className={OPEN_TODAY_HALO}>{numeral}</span> : numeral}
+          {holiday?.isOffDay && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-mu-danger" />}
         </span>
 
         {showSkeleton && layout.textLines > 0 && (
@@ -319,6 +336,21 @@ export const CalendarDayCell = memo(
           </span>
         )}
       </CalendarLink>
+    );
+
+    const holidayLabel = holiday ? `${holiday.name}（${holiday.isOffDay ? "休" : "班"}）` : undefined;
+    const calendarDetail = lunarLabel ? (holidayLabel ? `农历${lunarLabel} · ${holidayLabel}` : `农历${lunarLabel}`) : holidayLabel;
+
+    return (
+      <Tooltip.Root>
+        <Tooltip.Trigger render={dayLink} />
+        <Tooltip.Popup side="top">
+          <div className="flex flex-col gap-0.5 text-left">
+            <span>{getTooltipText(count, dateLabel, t, timeBasis)}</span>
+            {calendarDetail && <span className="opacity-80">{calendarDetail}</span>}
+          </div>
+        </Tooltip.Popup>
+      </Tooltip.Root>
     );
   },
 );

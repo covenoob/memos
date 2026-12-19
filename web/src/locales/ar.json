@@ -145,7 +145,8 @@
     "unknown-error": "خطأ غير معروف",
     "error-occurred": "حدث خطأ",
     "upload": "Upload",
-    "rename": "Rename"
+    "rename": "Rename",
+    "export": "Export"
   },
   "locale-picker": {
     "search-language": "ابحث عن لغة",
@@ -510,7 +511,9 @@
     "filename": "Filename",
     "filename-placeholder": "Filename (optional)",
     "rename-file": "Rename file",
-    "move-to-folder": "Move to folder"
+    "move-to-folder": "Move to folder",
+    "export-markdown": "Export as Markdown",
+    "export-pdf": "Export as PDF"
   },
   "message": {
     "archived-successfully": "مؤرشف",

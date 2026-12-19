@@ -12,7 +12,6 @@ import { useDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useFolders } from "@/hooks/useFolderQueries";
 import { useSourceMode } from "@/hooks/useSourceMode";
 import { getContentWidthClass } from "@/lib/device-preferences";
-import { getReachability } from "@/lib/offline/reachability";
 import { extractSpaceUidFromName } from "@/lib/space-display";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -112,7 +111,9 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const drawing = useDrawing(toDrawingFile);
 
   const memoName = memo?.name;
-  const showTimestamp = Boolean(memoName || defaultCreateTime || hasTimestamp);
+  const [savedMemoName, setSavedMemoName] = useState<string | undefined>(undefined);
+  const effectiveMemoName = memoName ?? savedMemoName;
+  const showTimestamp = Boolean(effectiveMemoName || defaultCreateTime || hasTimestamp);
   // Replies are never placed independently: a comment's Space is its parent's,
   // which also makes the Space audience available to it. An edited top-level memo
   // can change its Space; a new one can unless its host fixes the target (e.g.
@@ -181,6 +182,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
 
   const { discardDraft } = useAutoSave(draftKey, isInitialized, editDraftBase, memo ? undefined : defaultCreateTime);
 
+  const sessionRef = useRef<HTMLDivElement | null>(null);
   const { containerRef: editorContainerRef, placeholderHeight } = useFocusMode(isFocusMode, editorRef);
 
   // Only a change of calendar day overrides the timestamps restored on mount.
@@ -341,13 +343,12 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const handleInsertImages = useCallback((files: File[]) => handleFiles(files, { inline: true }), [handleFiles]);
 
   /**
-   * A drop inlines images where they landed. A paste carries no placement
-   * gesture, so it attaches like the ＋ menu's upload; the attachment list's
-   * own Insert action is how a pasted image becomes inline.
+   * A drop inlines images where they landed. A paste inlines images at the
+   * current caret; non-image files from either gesture stay in the attachment list.
    */
   const handleEditorFiles = useCallback(
     (files: File[], origin: EditorFileOrigin) =>
-      handleFiles(files, origin.source === "drop" ? { inline: true, position: origin.position } : { inline: false }),
+      handleFiles(files, origin.source === "drop" ? { inline: true, position: origin.position } : { inline: true }),
     [handleFiles],
   );
 
@@ -372,7 +373,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const space = useSpaceByName(editorSpace);
   const handleSave = useMemoSave({
     spaceTitle: space?.title || (editorSpace ? extractSpaceUidFromName(editorSpace) : undefined),
-    memoName,
+    memoName: effectiveMemoName,
     parentMemoName,
     parentSpace,
     defaultSpace,
@@ -381,34 +382,37 @@ export const EditSession: React.FC<EditSessionProps> = ({
     discardDraft,
     onConfirm,
     onCancel: onCancel ? handleCancel : undefined,
+    onKeepOpenSave: (savedName) => {
+      if (!memoName) {
+        setSavedMemoName(savedName);
+      }
+    },
+    onCloseSave: () => {
+      setSavedMemoName(undefined);
+    },
   });
 
-  // Save and submit on Cmd/Ctrl+S while in fullscreen compose mode.
+  // Save in place on Cmd/Ctrl+S across all editor modes without closing the editor.
   useEffect(() => {
-    if (!isFullscreen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.altKey || event.shiftKey) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        const container = sessionRef.current;
+        const activeInEditor = Boolean(container && document.activeElement && container.contains(document.activeElement));
+        if (!activeInEditor && !isFullscreen && !onFocusModeExit) return;
         event.preventDefault();
-        void handleSave().then((saved) => {
-          if (saved) {
-            toast.add({
-              title: getReachability() === "unreachable" ? t("offline.on-device") : t("editor.saved"),
-              type: "success",
-            });
-          }
-        });
+        void handleSave({ keepOpen: true });
       }
     };
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [isFullscreen, handleSave, t]);
+  }, [handleSave, isFullscreen, onFocusModeExit]);
 
   const footer = (
     <>
       <div className={cn("w-full flex flex-col gap-2", isFocusMode && "memo-focus-metadata")}>
         <EditorMetadata
-          memoName={memoName}
+          memoName={effectiveMemoName}
           uploadingLocalFileURLs={inlineImageUpload.uploadingLocalFileURLs}
           onInsertAttachments={inlineImageUpload.insertRemoteImages}
           onInsertLocalFiles={inlineImageUpload.insertLocalImages}
@@ -423,9 +427,9 @@ export const EditSession: React.FC<EditSessionProps> = ({
         )}
       </div>
       <EditorToolbar
-        onSave={handleSave}
+        onSave={() => handleSave()}
         onCancel={onCancel && !onFocusModeExit ? handleCancel : undefined}
-        memoName={memoName}
+        memoName={effectiveMemoName}
         parentMemoName={parentMemoName}
         space={editorSpace}
         canChooseSpace={canChooseSpace}
@@ -446,7 +450,10 @@ export const EditSession: React.FC<EditSessionProps> = ({
       )}
 
       <FocusModeFrame
-        ref={editorContainerRef}
+        ref={(node) => {
+          sessionRef.current = node;
+          editorContainerRef(node);
+        }}
         footer={footer}
         hosted={Boolean(onFocusModeExit)}
         expanded={isFocusMode}

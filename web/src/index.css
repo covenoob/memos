@@ -125,3 +125,70 @@
     outline-offset: 1px;
   }
 }
+
+@media print {
+  html.memo-printing-single
+    body
+    :not(:has([data-memo-print-target="true"])):not([data-memo-print-target="true"]):not([data-memo-print-target="true"] *) {
+    display: none !important;
+  }
+
+  html.memo-printing-single [data-memo-print-target="true"] {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  html.memo-printing-single [data-memo-print-target="true"] [data-slot="memo-header-actions"] {
+    display: none !important;
+  }
+}
+
+/* Compact top-center toast so save/status feedback stays slim on a single horizontal row. */
+.mu-toast-viewport {
+  top: 1rem;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: calc(100vw - 2rem);
+}
+
+.mu-toast {
+  right: auto;
+  left: 50%;
+  width: max-content;
+  min-width: 0;
+  max-width: min(90vw, 24rem);
+  padding: 0;
+  border-radius: var(--mu-radius-lg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.1);
+  translate: calc(-50% + var(--toast-swipe-movement-x))
+    calc(var(--toast-swipe-movement-y) + var(--toast-index) * var(--peek) + var(--shrink) * var(--height));
+}
+
+.mu-toast[data-expanded] {
+  translate: calc(-50% + var(--toast-swipe-movement-x)) var(--offset-y);
+}
+
+.mu-toast-content {
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem 0.375rem 0.75rem;
+}
+
+.mu-toast-icon,
+.mu-toast-text,
+.mu-toast-action,
+.mu-toast-close {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+.mu-toast-title {
+  white-space: nowrap;
+}

@@ -247,7 +247,8 @@
     "unknown-error": "Невядомая памылка",
     "error-occurred": "Адбылася памылка",
     "upload": "Upload",
-    "rename": "Rename"
+    "rename": "Rename",
+    "export": "Export"
   },
   "locale-picker": {
     "search-language": "Пошук моў",
@@ -654,7 +655,9 @@
     "filename": "Filename",
     "filename-placeholder": "Filename (optional)",
     "rename-file": "Rename file",
-    "move-to-folder": "Move to folder"
+    "move-to-folder": "Move to folder",
+    "export-markdown": "Export as Markdown",
+    "export-pdf": "Export as PDF"
   },
   "message": {
     "archived-successfully": "Архівавана",

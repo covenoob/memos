@@ -149,7 +149,7 @@ function Main() {
           <AuthProvider>
             <Tooltip.Provider>
               <AppInitializer>
-                <Toast.Provider toastManager={toast}>
+                <Toast.Provider toastManager={toast} timeout={3000}>
                   <RouterProvider router={router} />
                   <ToastViewport />
                 </Toast.Provider>

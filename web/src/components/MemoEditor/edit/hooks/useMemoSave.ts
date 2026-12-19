@@ -34,6 +34,12 @@ interface UseMemoSaveOptions {
   discardDraft: () => void;
   onConfirm?: (memoName: string) => void;
   onCancel?: () => void;
+  onKeepOpenSave?: (memoName: string) => void;
+  onCloseSave?: () => void;
+}
+
+export interface MemoSaveOptions {
+  keepOpen?: boolean;
 }
 
 /**
@@ -53,7 +59,9 @@ export function useMemoSave({
   discardDraft,
   onConfirm,
   onCancel,
-}: UseMemoSaveOptions): () => Promise<boolean> {
+  onKeepOpenSave,
+  onCloseSave,
+}: UseMemoSaveOptions): (options?: MemoSaveOptions) => Promise<boolean> {
   const t = useTranslate();
   const queryClient = useQueryClient();
   const { mutateAsync: createMemo } = useCreateMemo();
@@ -61,194 +69,231 @@ export function useMemoSave({
   const { markNewMemo } = useNewMemo();
   const { actions, dispatch, getState } = useEditorContext();
 
-  return useCallback(async () => {
-    const state = getState();
-    if (state.ui.isLoading.saving) return false;
-    const { valid, reason, detail } = validationService.canSave(state);
-    if (!valid) {
-      showErrorToast(reason ? t(reason, detail ? { url: detail } : undefined) : t("editor.validation.cannot-save"));
-      return false;
-    }
-
-    // A memo headed for the outbox is checked against the size limits now. The server would
-    // refuse it all the same, but only when the queue reaches it.
-    const user = getOutboxUser();
-    if (user && canQueueMemo() && (!memoName || getPendingMemo(memoName))) {
-      const limits = queryClient.getQueryData(userUsageQueryOptions(user).queryKey)?.limits;
-      const refusal = findSizeLimitRefusal(
-        state.content,
-        state.localFiles.map((file) => file.file.size),
-        limits,
-      );
-      if (refusal) {
-        showErrorToast(describeQuota(refusal.metric, refusal.limit));
+  return useCallback(
+    async (saveOptions?: MemoSaveOptions) => {
+      const keepOpen = saveOptions?.keepOpen ?? false;
+      const state = getState();
+      if (state.ui.isLoading.saving) return false;
+      const { valid, reason, detail } = validationService.canSave(state);
+      if (!valid) {
+        showErrorToast(reason ? t(reason, detail ? { url: detail } : undefined) : t("editor.validation.cannot-save"));
         return false;
       }
-    }
 
-    dispatch(actions.setLoading("saving", true));
+      // A memo headed for the outbox is checked against the size limits now. The server would
+      // refuse it all the same, but only when the queue reaches it.
+      const user = getOutboxUser();
+      if (user && canQueueMemo() && (!memoName || getPendingMemo(memoName))) {
+        const limits = queryClient.getQueryData(userUsageQueryOptions(user).queryKey)?.limits;
+        const refusal = findSizeLimitRefusal(
+          state.content,
+          state.localFiles.map((file) => file.file.size),
+          limits,
+        );
+        if (refusal) {
+          showErrorToast(describeQuota(refusal.metric, refusal.limit));
+          return false;
+        }
+      }
 
-    // Files that finished uploading, keyed by preview URL. If the save fails
-    // after they uploaded, they move onto the draft as attachments so that a
-    // retry does not upload them again (a refused create would otherwise leak
-    // one copy per attempt into the user's storage).
-    const uploaded = new Map<string, Attachment>();
-    const keepUploadedFiles = () => {
-      if (uploaded.size === 0) return;
-      const current = getState();
-      const moved = current.localFiles.filter((file) => uploaded.has(file.previewUrl));
-      if (moved.length === 0) return;
-      dispatch(
-        actions.setMetadata({
-          attachments: mergeUploadedAttachments(
-            current.metadata.attachments,
-            moved.map((file) => uploaded.get(file.previewUrl) as Attachment),
-          ),
-        }),
-      );
-      dispatch(actions.setLocalFiles(current.localFiles.filter((file) => !uploaded.has(file.previewUrl))));
-      dispatch(actions.setAttachmentOrder(renameUploadedKeys(current.attachmentOrder, uploaded)));
-    };
+      dispatch(actions.setLoading("saving", true));
 
-    const operations: MemoSaveOperations = {
-      // The server's current copy, fetched afresh into the detail cache.
-      getMemo: async (name) => {
-        // A memo still in the outbox is read from there: the server does not have it.
-        const pending = getPendingMemo(name);
-        if (pending) return pending;
-        // Part of the save, so it runs even while queries are paused: a save fails, it never hangs.
-        const memo = await queryClient.fetchQuery({ ...memoDetailQueryOptions(name), staleTime: 0, networkMode: "always" });
-        if (!memo) throw new ConnectError("memo not found", Code.NotFound);
-        return memo;
-      },
-      updateMemo: (update, updateMask) => updateMemo({ update, updateMask }),
-      createMemo: (memo, parent, files) => createMemo({ memo, parent, files }),
-      canQueueMemo,
-      isQueuedMemo: (name) => Boolean(getPendingMemo(name)),
-      updateQueuedMemo: async (update, updateMask, files) => {
-        const memo = update.name ? await updateQueuedMemo(extractMemoIdFromName(update.name), update, updateMask, files) : undefined;
-        if (!memo) throw new ConnectError("memo not found", Code.NotFound);
-        requestOutboxDrain();
-        return memo;
-      },
-    };
+      // Files that finished uploading, keyed by preview URL. If the save fails
+      // after they uploaded, they move onto the draft as attachments so that a
+      // retry does not upload them again (a refused create would otherwise leak
+      // one copy per attempt into the user's storage).
+      const uploaded = new Map<string, Attachment>();
+      const keepUploadedFiles = () => {
+        if (uploaded.size === 0) return;
+        const current = getState();
+        const moved = current.localFiles.filter((file) => uploaded.has(file.previewUrl));
+        if (moved.length === 0) return;
+        dispatch(
+          actions.setMetadata({
+            attachments: mergeUploadedAttachments(
+              current.metadata.attachments,
+              moved.map((file) => uploaded.get(file.previewUrl) as Attachment),
+            ),
+          }),
+        );
+        dispatch(actions.setLocalFiles(current.localFiles.filter((file) => !uploaded.has(file.previewUrl))));
+        dispatch(actions.setAttachmentOrder(renameUploadedKeys(current.attachmentOrder, uploaded)));
+      };
 
-    try {
-      // A new memo composed on a selected day keeps the day but is stamped with
-      // the time of saving, so consecutive memos do not share one createTime.
-      const now = new Date();
-      const timestamps = memoName
-        ? state.timestamps
-        : {
-            createTime: restampDefaultCreateTime(state.timestamps.createTime, defaultCreateTime, now),
-            updateTime: restampDefaultCreateTime(state.timestamps.updateTime, defaultCreateTime, now),
-          };
-      const result = await memoService.save(
-        { ...state, timestamps },
-        {
-          memoName,
-          parentMemoName,
-          parentSpace,
-          space: defaultSpace,
-          onFileUploaded: (file, attachment) => {
-            uploaded.set(file.previewUrl, attachment);
-            if (file.replaces) dispatch(actions.setDrawingMemoUpdate(true));
-            keepUploadedFiles();
-          },
+      const operations: MemoSaveOperations = {
+        // The server's current copy, fetched afresh into the detail cache.
+        getMemo: async (name) => {
+          // A memo still in the outbox is read from there: the server does not have it.
+          const pending = getPendingMemo(name);
+          if (pending) return pending;
+          // Part of the save, so it runs even while queries are paused: a save fails, it never hangs.
+          const memo = await queryClient.fetchQuery({ ...memoDetailQueryOptions(name), staleTime: 0, networkMode: "always" });
+          if (!memo) throw new ConnectError("memo not found", Code.NotFound);
+          return memo;
         },
-        operations,
-      );
+        updateMemo: (update, updateMask) => updateMemo({ update, updateMask }),
+        createMemo: (memo, parent, files) => createMemo({ memo, parent, files }),
+        canQueueMemo,
+        isQueuedMemo: (name) => Boolean(getPendingMemo(name)),
+        updateQueuedMemo: async (update, updateMask, files) => {
+          const memo = update.name ? await updateQueuedMemo(extractMemoIdFromName(update.name), update, updateMask, files) : undefined;
+          if (!memo) throw new ConnectError("memo not found", Code.NotFound);
+          requestOutboxDrain();
+          return memo;
+        },
+      };
 
-      if (!result.hasChanges) {
-        showErrorToast(t("editor.no-changes-detected"));
-        onCancel?.();
-        return false;
-      }
+      try {
+        // A new memo composed on a selected day keeps the day but is stamped with
+        // the time of saving, so consecutive memos do not share one createTime.
+        const now = new Date();
+        const timestamps = memoName
+          ? state.timestamps
+          : {
+              createTime: restampDefaultCreateTime(state.timestamps.createTime, defaultCreateTime, now),
+              updateTime: restampDefaultCreateTime(state.timestamps.updateTime, defaultCreateTime, now),
+            };
+        const result = await memoService.save(
+          { ...state, timestamps },
+          {
+            memoName,
+            parentMemoName,
+            parentSpace,
+            space: defaultSpace,
+            onFileUploaded: (file, attachment) => {
+              uploaded.set(file.previewUrl, attachment);
+              if (file.replaces) dispatch(actions.setDrawingMemoUpdate(true));
+              keepUploadedFiles();
+            },
+          },
+          operations,
+        );
 
-      // A moved memo may leave the feed it was edited in; say where it went.
-      if (result.moved) {
-        toast.add({ title: t("memo.moved"), type: "success" });
-      }
-      void queryClient.invalidateQueries({ queryKey: folderKeys.all });
+        if (!result.hasChanges) {
+          if (keepOpen) {
+            toast.add({
+              title: getReachability() === "unreachable" ? t("offline.on-device") : t("editor.saved"),
+              type: "success",
+            });
+            return true;
+          }
+          toast.add({ title: t("editor.no-changes-detected"), type: "neutral" });
+          if (onCancel) {
+            onCancel();
+          } else {
+            dispatch(actions.reset());
+            onCloseSave?.();
+            if (defaultVisibility) {
+              dispatch(actions.setMetadata({ visibility: defaultVisibility }));
+            }
+            if (defaultCreateTime) {
+              dispatch(actions.setTimestamps({ createTime: defaultCreateTime, updateTime: defaultCreateTime }));
+            }
+            discardDraft();
+            onConfirm?.(result.memoName);
+          }
+          return false;
+        }
 
-      dispatch(actions.reset());
-      if (!memoName && defaultVisibility) {
-        dispatch(actions.setMetadata({ visibility: defaultVisibility }));
-      }
-      // Reset creates a fresh editor state, so restore calendar-derived values
-      // for the next memo created without remounting this composer.
-      if (!memoName && defaultCreateTime) {
-        dispatch(actions.setTimestamps({ createTime: defaultCreateTime, updateTime: defaultCreateTime }));
-      }
-      // Prevent the autosave unmount flush from restoring the saved draft.
-      discardDraft();
+        // A moved memo may leave the feed it was edited in; say where it went.
+        if (result.moved) {
+          toast.add({ title: t("memo.moved"), type: "success" });
+        }
+        void queryClient.invalidateQueries({ queryKey: folderKeys.all });
 
-      if (!memoName && !parentMemoName) {
-        // A time override can put the new memo far down the timeline or
-        // outside the current day. Confirm its destination without pinning it.
-        const changedTime = state.timestamps.createTime !== defaultCreateTime;
-        markNewMemo(changedTime ? null : result.memoName);
-        if (changedTime) {
-          const date = (timestamps.createTime ?? now).toLocaleString(document.documentElement.lang || undefined, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          });
+        if (keepOpen) {
+          discardDraft();
+          onKeepOpenSave?.(result.memoName);
           toast.add({
             title: getReachability() === "unreachable" ? t("offline.on-device") : t("editor.saved"),
-            description: `${spaceTitle || t("common.home")} · ${date}`,
             type: "success",
           });
+          return true;
         }
-      } else if (memoName) {
-        markNewMemo((currentName) => (currentName === memoName ? null : currentName));
-      }
-      onConfirm?.(result.memoName);
-      return true;
-    } catch (error) {
-      keepUploadedFiles();
-      if (uploaded.size > 0) {
-        // The uploads landed even though the save did not.
-        void queryClient.invalidateQueries({ queryKey: attachmentKeys.lists() });
-        void queryClient.invalidateQueries({ queryKey: userKeys.stats() });
-      }
-      if (error instanceof DrawingSavedError) {
-        dispatch(actions.setDrawingSaveError("editor.drawing.saved-needs-update"));
-        showErrorToast(t("editor.drawing.saved-needs-update"));
+
+        dispatch(actions.reset());
+        onCloseSave?.();
+        if (!memoName && defaultVisibility) {
+          dispatch(actions.setMetadata({ visibility: defaultVisibility }));
+        }
+        // Reset creates a fresh editor state, so restore calendar-derived values
+        // for the next memo created without remounting this composer.
+        if (!memoName && defaultCreateTime) {
+          dispatch(actions.setTimestamps({ createTime: defaultCreateTime, updateTime: defaultCreateTime }));
+        }
+        // Prevent the autosave unmount flush from restoring the saved draft.
+        discardDraft();
+
+        if (!memoName && !parentMemoName) {
+          // A time override can put the new memo far down the timeline or
+          // outside the current day. Confirm its destination without pinning it.
+          const changedTime = state.timestamps.createTime !== defaultCreateTime;
+          markNewMemo(changedTime ? null : result.memoName);
+          if (changedTime) {
+            const date = (timestamps.createTime ?? now).toLocaleString(document.documentElement.lang || undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            });
+            toast.add({
+              title: getReachability() === "unreachable" ? t("offline.on-device") : t("editor.saved"),
+              description: `${spaceTitle || t("common.home")} · ${date}`,
+              type: "success",
+            });
+          }
+        } else if (memoName) {
+          markNewMemo((currentName) => (currentName === memoName ? null : currentName));
+        }
+        onConfirm?.(result.memoName);
+        return true;
+      } catch (error) {
+        keepUploadedFiles();
+        if (uploaded.size > 0) {
+          // The uploads landed even though the save did not.
+          void queryClient.invalidateQueries({ queryKey: attachmentKeys.lists() });
+          void queryClient.invalidateQueries({ queryKey: userKeys.stats() });
+        }
+        if (error instanceof DrawingSavedError) {
+          dispatch(actions.setDrawingSaveError("editor.drawing.saved-needs-update"));
+          showErrorToast(t("editor.drawing.saved-needs-update"));
+          return false;
+        }
+        if (error instanceof DrawingNotSavedError) {
+          dispatch(actions.setDrawingSaveError("editor.drawing.saved-without-drawing"));
+          // The rest of the memo is saved; only the drawing waits for another save.
+          console.error(error);
+          showErrorToast(t("editor.drawing.saved-without-drawing"));
+          return false;
+        }
+        handleError(error, showErrorToast, {
+          context: "Failed to save memo",
+          fallbackMessage: errorService.getErrorMessage(error),
+        });
         return false;
+      } finally {
+        dispatch(actions.setLoading("saving", false));
       }
-      if (error instanceof DrawingNotSavedError) {
-        dispatch(actions.setDrawingSaveError("editor.drawing.saved-without-drawing"));
-        // The rest of the memo is saved; only the drawing waits for another save.
-        console.error(error);
-        showErrorToast(t("editor.drawing.saved-without-drawing"));
-        return false;
-      }
-      handleError(error, showErrorToast, {
-        context: "Failed to save memo",
-        fallbackMessage: errorService.getErrorMessage(error),
-      });
-      return false;
-    } finally {
-      dispatch(actions.setLoading("saving", false));
-    }
-  }, [
-    actions,
-    createMemo,
-    defaultCreateTime,
-    defaultSpace,
-    defaultVisibility,
-    discardDraft,
-    dispatch,
-    getState,
-    markNewMemo,
-    memoName,
-    onCancel,
-    onConfirm,
-    parentMemoName,
-    parentSpace,
-    spaceTitle,
-    queryClient,
-    t,
-    updateMemo,
-  ]);
+    },
+    [
+      actions,
+      createMemo,
+      defaultCreateTime,
+      defaultSpace,
+      defaultVisibility,
+      discardDraft,
+      dispatch,
+      getState,
+      markNewMemo,
+      memoName,
+      onCancel,
+      onCloseSave,
+      onConfirm,
+      onKeepOpenSave,
+      parentMemoName,
+      parentSpace,
+      spaceTitle,
+      queryClient,
+      t,
+      updateMemo,
+    ],
+  );
 }

@@ -183,7 +183,8 @@
     "unknown-error": "Tuntematon virhe",
     "error-occurred": "Tapahtui virhe",
     "upload": "Upload",
-    "rename": "Rename"
+    "rename": "Rename",
+    "export": "Export"
   },
   "locale-picker": {
     "search-language": "Hae kieltä",
@@ -588,7 +589,9 @@
     "filename": "Filename",
     "filename-placeholder": "Filename (optional)",
     "rename-file": "Rename file",
-    "move-to-folder": "Move to folder"
+    "move-to-folder": "Move to folder",
+    "export-markdown": "Export as Markdown",
+    "export-pdf": "Export as PDF"
   },
   "message": {
     "archived-successfully": "Arkistoitu",

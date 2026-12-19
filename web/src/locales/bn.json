@@ -247,7 +247,8 @@
     "unknown-error": "অজানা ত্রুটি",
     "error-occurred": "একটি ত্রুটি হয়েছে",
     "upload": "Upload",
-    "rename": "Rename"
+    "rename": "Rename",
+    "export": "Export"
   },
   "locale-picker": {
     "search-language": "ভাষা খুঁজুন",
@@ -652,7 +653,9 @@
     "filename": "Filename",
     "filename-placeholder": "Filename (optional)",
     "rename-file": "Rename file",
-    "move-to-folder": "Move to folder"
+    "move-to-folder": "Move to folder",
+    "export-markdown": "Export as Markdown",
+    "export-pdf": "Export as PDF"
   },
   "message": {
     "archived-successfully": "সংরক্ষণাগারভুক্ত",

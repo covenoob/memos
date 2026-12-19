@@ -33,7 +33,7 @@ describe("CalendarCell empty-day clickability", () => {
     const button = screen.getByRole("button", { name: /May 1, 2025/ });
     expect(button).toHaveAttribute("tabindex", "0");
     expect(button).toHaveAttribute("aria-disabled", "false");
-    expect(button).not.toHaveClass("mu-tooltip-trigger");
+    expect(button).toHaveClass("mu-tooltip-trigger");
     expect(chipOf(button)).toHaveClass("bg-transparent");
   });
 

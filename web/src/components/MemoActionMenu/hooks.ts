@@ -8,6 +8,7 @@ import useNavigateTo from "@/hooks/useNavigateTo";
 import { userKeys } from "@/hooks/useUserQueries";
 import { handleError } from "@/lib/error";
 import { extractMemoIdFromName } from "@/lib/resource-names";
+import { exportMemoAsMarkdown, exportMemoAsPdf } from "@/lib/single-memo-export";
 import { showErrorToast, toast } from "@/lib/toast";
 import { ROUTES } from "@/router/routes";
 import { State } from "@/types/proto/api/common_pb";
@@ -125,6 +126,14 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
     toast.add({ title: t("message.succeed-copy-content"), type: "success" });
   }, [memo.content, t]);
 
+  const handleExportMarkdown = useCallback(() => {
+    exportMemoAsMarkdown(memo);
+  }, [memo]);
+
+  const handleExportPdf = useCallback(() => {
+    exportMemoAsPdf(memo);
+  }, [memo]);
+
   const handleCheckAllTaskListItemsClick = useCallback(async () => {
     await updateMemoContent(checkAllTasks(memo.content), "Check memo task list items");
   }, [memo.content, updateMemoContent]);
@@ -162,6 +171,8 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
     handleToggleMemoStatusClick,
     handleCopyLink,
     handleCopyContent,
+    handleExportMarkdown,
+    handleExportPdf,
     handleCheckAllTaskListItemsClick,
     handleUncheckAllTaskListItemsClick,
     handleDeleteMemoClick,

@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { MentionResolutionProvider } from "@/contexts/MentionResolutionContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
+import { useChineseHolidays } from "@/hooks/useChineseHolidays";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import useMediaQuery from "@/hooks/useMediaQuery";
@@ -82,6 +83,8 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
     enabled: isUserSettingsInitialized,
   });
 
+  const year = Number(month.slice(0, 4));
+  const holidays = useChineseHolidays(year);
   const monthLabel = useMemo(() => formatMonthLabel(month, i18n.language), [month, i18n.language]);
   const closeDay = useCallback(
     () => navigate({ pathname: collectionPathForLocation(buildCalendarPath(month), pathname), search }),
@@ -163,6 +166,7 @@ export const CalendarView = ({ month, date, pickerYear }: CalendarViewProps) => 
             selectedDate={activeDate}
             showRows={md}
             showAuthors={showAuthors}
+            holidays={holidays}
           />
         </MentionResolutionProvider>
         {list && !md && (

@@ -1,6 +1,6 @@
 import { Button, Tooltip } from "@usememos/ui";
-import { CircleAlertIcon } from "lucide-react";
-import { type FC, useId } from "react";
+import { CircleAlertIcon, ImageIcon } from "lucide-react";
+import { type FC, useId, useRef } from "react";
 import { type Location, Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { primaryModifierGlyph } from "@/utils/platform";
@@ -101,6 +101,19 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
     </Tooltip.Root>
   );
 
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageButtonClick = () => {
+    if (isSaving) return;
+    imageInputRef.current?.click();
+  };
+
+  const handleImageInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    if (files.length > 0) onInsertImages(files);
+    event.target.value = "";
+  };
+
   return (
     // md controls with mu-compact: 14px labels and 16px icons at 28px, the sidebar's height.
     // The portaled menus use the regular md row.
@@ -117,6 +130,30 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           sourceMode={sourceMode}
           onInsertImages={onInsertImages}
           onDrawingClick={onDrawingClick}
+        />
+        <Tooltip.Root>
+          <Tooltip.Trigger
+            render={
+              <Button
+                variant="ghost"
+                size="md"
+                disabled={isSaving}
+                aria-label={t("editor.insert-menu.insert-image")}
+                icon={<ImageIcon />}
+                onClick={handleImageButtonClick}
+              />
+            }
+          />
+          <Tooltip.Popup>{t("editor.insert-menu.insert-image")}</Tooltip.Popup>
+        </Tooltip.Root>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          disabled={isSaving}
+          onChange={handleImageInputChange}
         />
         <AudienceMenu
           value={visibility}

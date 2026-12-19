@@ -5,6 +5,7 @@ import { type CalendarData, calculateMaxCount, useMonthDays, useWeekdayLabels } 
 import { useInstance } from "@/contexts/InstanceContext";
 import { useView } from "@/contexts/ViewContext";
 import { ISO_DATE_FORMAT } from "@/lib/calendar-utils";
+import type { ChineseHoliday } from "@/lib/chinese-calendar";
 import { cn } from "@/lib/utils";
 import { CalendarDayCell, layoutForCellSize } from "./CalendarDayCell";
 import type { CalendarMonthModel } from "./dayModel";
@@ -30,6 +31,7 @@ export interface CalendarGridProps {
   showRows: boolean;
   /** No single creator is selected, so previews carry their author. */
   showAuthors: boolean;
+  holidays?: ReadonlyMap<string, ChineseHoliday>;
 }
 
 const KEY_DELTAS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -DAYS_IN_WEEK, ArrowDown: DAYS_IN_WEEK };
@@ -52,6 +54,7 @@ export const CalendarGrid = ({
   selectedDate,
   showRows,
   showAuthors,
+  holidays,
 }: CalendarGridProps) => {
   const direction = useDirection();
   const { generalSetting } = useInstance();
@@ -131,6 +134,7 @@ export const CalendarGrid = ({
             pending={pending}
             timeBasis={timeBasis}
             showAuthor={showAuthors}
+            holiday={holidays?.get(day.date)}
             tabIndex={day.date === focusDate ? 0 : -1}
             isLastColumn={index % DAYS_IN_WEEK === DAYS_IN_WEEK - 1}
             isLastRow={index >= days.length - DAYS_IN_WEEK}

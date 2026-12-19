@@ -224,7 +224,8 @@
     "unknown-error": "未知錯誤",
     "error-occurred": "發生錯誤",
     "upload": "Upload",
-    "rename": "Rename"
+    "rename": "Rename",
+    "export": "匯出"
   },
   "locale-picker": {
     "search-language": "搜尋語言",
@@ -629,7 +630,9 @@
     "filename": "Filename",
     "filename-placeholder": "Filename (optional)",
     "rename-file": "Rename file",
-    "move-to-folder": "Move to folder"
+    "move-to-folder": "Move to folder",
+    "export-markdown": "匯出為 Markdown",
+    "export-pdf": "匯出為 PDF"
   },
   "message": {
     "archived-successfully": "封存成功",

@@ -1,8 +1,10 @@
+import { create } from "@bufbuild/protobuf";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { MemoEditor, preloadMemoEditing } from "@/components/MemoEditor";
 import { uploadService } from "@/components/MemoEditor/edit/services";
+import { AttachmentSchema } from "@/types/proto/api/attachment_service_pb";
 
 vi.mock("@/utils/i18n", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/utils/i18n")>()),
@@ -58,8 +60,14 @@ const mount = () => {
 };
 
 describe("MemoEditor paste", () => {
-  it("attaches pasted files instead of writing images into the text", async () => {
-    const upload = vi.spyOn(uploadService, "uploadFile");
+  it("inlines pasted images while keeping non-image files in the attachment list", async () => {
+    const upload = vi.spyOn(uploadService, "uploadFile").mockResolvedValue(
+      create(AttachmentSchema, {
+        name: "attachments/img-1",
+        filename: "image.png",
+        type: "image/png",
+      }),
+    );
     const { content, container } = mount();
     const pdf = new File(["%PDF"], "notes.pdf", { type: "application/pdf" });
     const image = new File(["png"], "image.png", { type: "image/png" });
@@ -67,12 +75,9 @@ describe("MemoEditor paste", () => {
     const event = paste(content, [pdf, image]);
 
     expect(event.defaultPrevented).toBe(true);
-    // The image joins the gallery as a tile; the PDF is a row with its name.
+    // The PDF stays in the attachment list; the image is uploaded inline instead.
     await waitFor(() => expect(container.textContent).toContain(pdf.name));
-    expect(container.querySelectorAll("[data-reorder-key] img")).toHaveLength(1);
-    // A paste has no placement gesture: the image is attached rather than
-    // inlined, so no inline upload starts and the text stays untouched.
-    expect(content.textContent).toBe("");
-    expect(upload).not.toHaveBeenCalled();
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    expect(container.querySelectorAll("[data-reorder-key] img")).toHaveLength(0);
   });
 });

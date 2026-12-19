@@ -26,6 +26,7 @@
     outline: none;
   }
   &:not([data-focus-mode]) .memo-editor-root {
+    min-height: 3rem;
     padding-inline-end: 2rem;
   }
   & .memo-editor-root ::selection {

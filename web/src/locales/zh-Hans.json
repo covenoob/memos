@@ -181,7 +181,8 @@
     "unknown-error": "未知错误",
     "error-occurred": "发生错误",
     "upload": "上传",
-    "rename": "重命名"
+    "rename": "重命名",
+    "export": "导出"
   },
   "locale-picker": {
     "search-language": "搜索语言",
@@ -542,7 +543,9 @@
     "filename": "文件名",
     "filename-placeholder": "文件名（可选）",
     "rename-file": "重命名文件",
-    "move-to-folder": "移动到文件夹"
+    "move-to-folder": "移动到文件夹",
+    "export-markdown": "导出为 Markdown",
+    "export-pdf": "导出为 PDF"
   },
   "message": {
     "archived-successfully": "归档成功",

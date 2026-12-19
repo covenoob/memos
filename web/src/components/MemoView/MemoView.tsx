@@ -217,6 +217,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
 
   const article = (
     <article
+      data-memo-name={memoData.name}
       className={cn(
         MEMO_CARD_BASE_CLASSES,
         (hasStrip || selection) && "mb-0",

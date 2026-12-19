@@ -13,6 +13,7 @@ import {
   CircleCheckIcon,
   CloudOffIcon,
   CopyIcon,
+  DownloadIcon,
   Edit3Icon,
   EllipsisIcon,
   FileTextIcon,
@@ -21,6 +22,7 @@ import {
   InboxIcon,
   LinkIcon,
   ListRestartIcon,
+  PrinterIcon,
   TrashIcon,
 } from "lucide-react";
 import { useContext, useState } from "react";
@@ -102,6 +104,8 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
     handleToggleMemoStatusClick,
     handleCopyLink,
     handleCopyContent,
+    handleExportMarkdown,
+    handleExportPdf,
     handleCheckAllTaskListItemsClick,
     handleUncheckAllTaskListItemsClick,
     handleDeleteMemoClick,
@@ -141,6 +145,20 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
     </Menu.SubmenuRoot>
   );
 
+  const exportSubmenu = !isComment && (
+    <Menu.SubmenuRoot>
+      <Menu.SubmenuTrigger icon={<DownloadIcon />}>{t("common.export")}</Menu.SubmenuTrigger>
+      <Menu.Popup>
+        <Menu.Item onClick={handleExportMarkdown} icon={<FileTextIcon />}>
+          {t("memo.export-markdown")}
+        </Menu.Item>
+        <Menu.Item onClick={handleExportPdf} icon={<PrinterIcon />}>
+          {t("memo.export-pdf")}
+        </Menu.Item>
+      </Menu.Popup>
+    </Menu.SubmenuRoot>
+  );
+
   const selectItem = props.onSelect && !isComment && (
     <Menu.Item onClick={props.onSelect} icon={<CircleCheckIcon />} disabled={unreachable}>
       {t("memo.batch.select")}
@@ -159,6 +177,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
         <>
           {openItem}
           {copySubmenu}
+          {exportSubmenu}
         </>
       );
     }
@@ -258,6 +277,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
         {selectItem}
         {openItem}
         {copySubmenu}
+        {exportSubmenu}
 
         <Menu.Separator />
         {deleteItem}

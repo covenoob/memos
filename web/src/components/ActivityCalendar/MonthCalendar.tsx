@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { useInstance } from "@/contexts/InstanceContext";
+import { useChineseHolidays } from "@/hooks/useChineseHolidays";
 import { getToday } from "@/lib/calendar-utils";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
@@ -42,6 +43,8 @@ export const MonthCalendar = memo(({ month, data, selectedDate, onClick, timeBas
   const { generalSetting } = useInstance();
   const weekDays = useWeekdayLabels(generalSetting.weekStartDayOffset);
   const maxCount = useMemo(() => calculateMaxCount(data), [data]);
+  const year = Number(month.slice(0, 4));
+  const holidays = useChineseHolidays(year);
   const days = useMonthDays({
     month,
     data,
@@ -68,6 +71,7 @@ export const MonthCalendar = memo(({ month, data, selectedDate, onClick, timeBas
             day={day}
             maxCount={maxCount}
             tooltipText={getTooltipText(day.count, day.date, t, timeBasis)}
+            holiday={holidays.get(day.date)}
             onClick={onClick}
           />
         ))}
